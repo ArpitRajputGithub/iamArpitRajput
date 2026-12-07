@@ -45,34 +45,38 @@
   src: url('/fonts/CabinetGrotesk-Extrabold.woff') format('woff');
 }
 
-/* ---------- Design tokens (light) ---------- */
+/* ---------- Design tokens ----------
+   "Forge": ember on warm limestone (light) and on obsidian (dark), after Caldera's forge-fire palette.
+   The dots print in two inks: --signal (ember) plus --ink-deep (violet on paper, sulfur on obsidian).
+   Every text colour here is at least 4.5:1 on --background, --background-secondary and --card-bg. */
 :root {
-  --background: #f2f2f2;
-  --background-secondary: #eae4d5;
-  --foreground: #000000;
-  --foreground-secondary: #555555;
-  --accent: #b6b09f; /* lines, fills and highlights only: too light for text */
+  --background: #f7f6f2; /* limestone */
+  --background-secondary: #ebe9e3;
+  --foreground: #0b0a0b;
+  --foreground-secondary: #5d5a55;
+  --accent: #f5f28e; /* sulfur: text selection only */
   --card-bg: #ffffff;
-  --border: rgba(0, 0, 0, 0.1);
-  --border-strong: rgba(0, 0, 0, 0.3);
-  --signal: #a35d00; /* amber, like spans in tracing tools: live data, active states. Darker on light for contrast. */
+  --border: rgba(11, 10, 11, 0.1);
+  --border-strong: rgba(11, 10, 11, 0.26);
+  --signal: #b83a00; /* ember, darkened on paper so small text passes */
+  --ink-deep: #524ae9; /* violet: the second ink in the dots */
   --ok: #1f7a4a; /* green for 'healthy / running' status dots only */
-  --danger: #b91c1c; /* red for the on-call drill's alerts; 6.5:1 on white, 5:1 on its own 15% tint */
+  --danger: #be123c; /* rose for the on-call drill, kept apart from ember; 4.8:1 on its own tint */
   color-scheme: light;
 }
 
-/* ---------- Design tokens (dark) ---------- */
 [data-theme='dark'] {
-  --background: #000000;
-  --background-secondary: #141414;
-  --foreground: #f2f2f2;
-  --foreground-secondary: #a0a0a0;
-  --card-bg: #0d0d0d;
-  --border: rgba(255, 255, 255, 0.1);
-  --border-strong: rgba(255, 255, 255, 0.28);
-  --signal: #f2a93b;
+  --background: #0a0908; /* obsidian */
+  --background-secondary: #151312;
+  --foreground: #f4f2ec;
+  --foreground-secondary: #a39f98;
+  --card-bg: #110f0e;
+  --border: rgba(255, 255, 255, 0.07);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --signal: #ff6420; /* ember */
+  --ink-deep: #f5f28e; /* sulfur: the brightest dots glow like embers */
   --ok: #5fcf8a;
-  --danger: #ef4444;
+  --danger: #f43f5e;
   color-scheme: dark; /* native scrollbars and form controls follow the theme */
 }
 
@@ -89,6 +93,7 @@
   --color-signal: var(--signal);
   --color-ok: var(--ok);
   --color-danger: var(--danger);
+  --color-ink-deep: var(--ink-deep);
   --font-sans: 'Cabinet Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; /* system labels, tags, dates */
 }
@@ -259,7 +264,7 @@ dd {
 }
 
 /* Cursor spotlight on cards (pointer position comes from components/fx/SpotlightTracker.jsx):
-   ::after = a patch of amber dots around the cursor, ::before = brighter rim drawn only on the border (masked to a 1px ring) */
+   ::after = a patch of ember dots around the cursor, ::before = brighter rim drawn only on the border (masked to a 1px ring) */
 .spotlight::before,
 .spotlight::after {
   content: '';

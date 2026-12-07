@@ -1,5 +1,5 @@
 // The site's printed-dot texture, for 2D canvases. The same 4×4 Bayer pattern is used by the CSS masks
-// (.dither-25/50/75 in globals.css) and the WebGL cluster (components/fx/DitherCubes.jsx), so every dot lines up in style.
+// (.dither-25/50/75 in globals.css), so every dot on the site lines up in style.
 
 export const DOT = 3; // CSS px per dot
 
@@ -10,11 +10,12 @@ const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => 
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
 
-// The four ink levels: none, faint, signal amber, deep (towards the text colour). `paper` is true in the light theme.
+// The four ink levels: none, faint ember, ember, and the second ink (violet on paper, sulfur on obsidian).
+// `paper` is true in the light theme.
 export function inkLevels() {
     const css = getComputedStyle(document.documentElement);
-    const [bg, signal, fg] = ['--background', '--signal', '--foreground'].map((v) => rgb(css.getPropertyValue(v).trim()));
-    return { levels: [null, mix(bg, signal, 0.45), signal, mix(signal, fg, 0.55)], paper: document.documentElement.dataset.theme !== 'dark' };
+    const [bg, signal, deep] = ['--background', '--signal', '--ink-deep'].map((v) => rgb(css.getPropertyValue(v).trim()));
+    return { levels: [null, mix(bg, signal, 0.45), signal, deep], paper: document.documentElement.dataset.theme !== 'dark' };
 }
 
 // Paints `valueAt(x, y, w, h)` (ink amount 0..1, per dot) as dithered dots, filling the canvas's CSS box

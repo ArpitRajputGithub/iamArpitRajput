@@ -71,7 +71,7 @@ export default function PageTrace() {
                                 <span aria-hidden="true" className="dither-25 absolute inset-0 bg-line-strong" />
                                 {span && (
                                     <motion.span
-                                        className={`absolute inset-y-0 origin-left ${name === 'react.hydrate' ? 'bg-fg' : 'bg-signal'} ${width >= 30 ? 'dither-75' : 'dither-50'}`}
+                                        className={`absolute inset-y-0 origin-left ${name === 'react.hydrate' ? 'bg-ink-deep' : 'bg-signal'} ${width >= 30 ? 'dither-75' : 'dither-50'}`}
                                         style={{ left: `${left}%`, width: `${width}%` }}
                                         initial={{ scaleX: 0 }}
                                         animate={{ scaleX: 1 }}

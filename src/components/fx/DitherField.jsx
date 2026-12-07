@@ -23,7 +23,7 @@ export default function DitherField({ dense = 'top', scroll = false, live = fals
             const drift = still ? 0 : (scroll ? scrollY * 0.012 : 0) + (live ? ((performance.now() - startedAt) / 1000) * 0.8 : 0);
             paintDots(canvas, (x, y, w, h) => {
                 const edge = dense === 'top' ? 1 - y / h : y / h; // 1 at the dense edge, 0 at the other
-                // Mostly faint dots with the odd amber one, thinning out fast: a trace, not a bar
+                // Mostly faint dots with the odd ember one, thinning out fast: a trace, not a bar
                 return edge ** 2 * (0.1 + 0.6 * noise(x * 0.12 + drift, y * 0.35 - drift * 0.3));
             });
         };

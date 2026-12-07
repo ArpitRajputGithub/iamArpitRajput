@@ -61,7 +61,7 @@ export function PageHeader({ href, title, intro }) {
     );
 }
 
-// Pill with a status dot. Inside a linked card (`group`) the pills light up amber with the card's hover;
+// Pill with a status dot. Inside a linked card (`group`) the pills light up in the signal colour with the card's hover;
 // on their own they stay still, so they never look clickable when they aren't.
 export function Tag({ children }) {
     return (

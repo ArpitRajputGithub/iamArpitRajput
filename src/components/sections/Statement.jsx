@@ -1,9 +1,10 @@
 'use client';
 
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import { motion, useScroll, useTransform } from 'motion/react';
-import DitherCubes from '../fx/DitherCubes';
 import DitherField from '../fx/DitherField';
+import Ridgeline from '../fx/Ridgeline';
+import { socials } from '@/lib/site';
 
 const text = "Software engineering is more than writing code. It's about solving problems, building systems that scale, and creating value for users.";
 const words = text.split(' ');
@@ -21,8 +22,20 @@ function Word({ progress, index, children }) {
     );
 }
 
-export default function Statement() {
+const MONTH = (key) => new Date(`${key}-01T00:00:00`).toLocaleDateString('en', { month: 'short' }).toLowerCase();
+
+// `year` is the last year of GitHub contributions ({ days, total }, from lib/github.js), or null if it couldn't be read
+export default function Statement({ year }) {
     const ref = useRef(null);
+    // One ridge per month, the last 12 months (the current month runs up to today)
+    const months = useMemo(() => {
+        if (!year) return null;
+        const byMonth = new Map();
+        for (const day of year.days) byMonth.set(day.date.slice(0, 7), [...(byMonth.get(day.date.slice(0, 7)) ?? []), day]);
+        return [...byMonth].slice(-12).map(([key, days]) => ({ key, label: MONTH(key), days, total: days.reduce((s, d) => s + d.count, 0) }));
+    }, [year]);
+    const busiest = months?.reduce((a, b) => (b.total > a.total ? b : a));
+    const github = socials.find((s) => s.icon === 'github').href;
     // Fully lit by the time the sentence reaches the middle of the screen, where people read it
     const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.85', 'end 0.7'] });
 
@@ -38,8 +51,23 @@ export default function Statement() {
                     </Word>
                 ))}
             </p>
-            {/* A live cluster under the sentence: it scales out from 1 node to 9 as the visitor scrolls past */}
-            <DitherCubes className="mt-10 h-56 w-full sm:h-72" />
+            {/* A year of shipping: real GitHub activity, one ridge per month, rising in as you scroll past */}
+            {months && (
+                <figure className="mt-12">
+                    <Ridgeline ridges={months} className="h-56 w-full sm:h-72" />
+                    <figcaption className="mt-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 font-mono text-xs text-muted">
+                        <span>
+                            <span className="text-fg">{year.total.toLocaleString('en')}</span> contributions on GitHub in the last year · one ridge per month
+                        </span>
+                        <a href={github} target="_blank" rel="noopener noreferrer" className="underline decoration-line-strong underline-offset-4 hover:text-fg hover:decoration-signal">
+                            github ↗
+                        </a>
+                        <span className="sr-only">
+                            Busiest month: {new Date(`${busiest.key}-01T00:00:00`).toLocaleDateString('en', { month: 'long', year: 'numeric' })}, with {busiest.total} contributions.
+                        </span>
+                    </figcaption>
+                </figure>
+            )}
         </section>
     );
 }
