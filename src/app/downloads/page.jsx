@@ -28,7 +28,7 @@ export default function DownloadsPage() {
 
             <div className="border-t border-line">
                 {downloadItems.map((item, index) => (
-                    <Reveal key={item.href} index={index}>
+                    <Reveal key={item.href} index={index} onLoad>
                         <ListRow href={item.href} title={item.title} meta={item.fileType} download>
                             {item.description}
                         </ListRow>

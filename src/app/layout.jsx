@@ -65,8 +65,8 @@ export default function RootLayout({ children }) {
             `,
                     }}
                 />
-                {/* Without JavaScript, scroll-in sections would stay invisible: show them */}
-                <noscript dangerouslySetInnerHTML={{ __html: '<style>[data-reveal]{opacity:1!important;transform:none!important}</style>' }} />
+                {/* Without JavaScript: show scroll-in sections, and drop the dot canvases, which would stay empty */}
+                <noscript dangerouslySetInnerHTML={{ __html: '<style>[data-reveal]{opacity:1!important;transform:none!important}canvas{display:none}</style>' }} />
             </head>
             <body>
                 <MotionProvider>

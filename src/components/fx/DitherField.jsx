@@ -32,6 +32,8 @@ export default function DitherField({ dense = 'top', scroll = false, live = fals
         };
         const io = new IntersectionObserver(([entry]) => {
             visible = entry.isIntersecting;
+            clearInterval(timer);
+            if (visible && live && !still) timer = setInterval(request, 80); // the live drift ticks only while on screen
             request();
         });
         const ro = new ResizeObserver(paint);
@@ -41,7 +43,6 @@ export default function DitherField({ dense = 'top', scroll = false, live = fals
         ro.observe(canvas);
         themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
         if (scroll && !still) addEventListener('scroll', request, { passive: true });
-        if (live && !still) timer = setInterval(request, 80);
         return () => {
             cancelAnimationFrame(frame);
             clearInterval(timer);

@@ -62,7 +62,7 @@ export default function ResearchPage() {
 
             <div className="grid gap-4">
                 {papers.map((paper, index) => (
-                    <Reveal as="article" key={paper.title} index={index}>
+                    <Reveal as="article" key={paper.title} index={index} onLoad={index < 2}>
                         <Card>
                             <p className="flex justify-between gap-4 font-mono text-xs uppercase tracking-[0.08em] text-muted">
                                 <span>{paper.category}</span>

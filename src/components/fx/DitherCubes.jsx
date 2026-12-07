@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { useReducedMotion, useScroll } from 'motion/react';
+import { DOT, inkLevels } from '@/lib/dither';
 
 // A 3×3 cluster of nodes on a base plate, each rising and falling with its own load like pods under traffic.
 // It scales out as the visitor scrolls past: 1 node, then 3, then all 9 rise out of the plate. `solo` draws one
@@ -10,8 +11,7 @@ import { useReducedMotion, useScroll } from 'motion/react';
 // (Bayer 4×4) dithering into four ink levels from the theme's colours, so it reads as chunky printed dots
 // (bright ink on black in dark theme, ink-for-shadow on paper in light theme).
 // It turns as the visitor scrolls, runs only while on screen, and is a single still frame (all 9 nodes) with reduced motion.
-
-const DOT = 3; // CSS px per dither dot
+// The ink colours come from lib/dither.js, the same four levels every other dotted element uses.
 
 const VERT = 'attribute vec2 p; void main() { gl_Position = vec4(p, 0.0, 1.0); }';
 
@@ -23,7 +23,7 @@ precision mediump float;
 #endif
 uniform vec2 uRes;
 uniform float uTime, uTurn, uPaper, uGrow, uSolo, uZoom;
-uniform vec3 uBg, uSignal, uFg;
+uniform vec3 uInk1, uInk2, uInk3; // faint, signal, deep
 
 mat2 rot(float a) { float c = cos(a), s = sin(a); return mat2(c, -s, s, c); }
 float box(vec3 p, vec3 b, float r) { vec3 q = abs(p) - b + r; return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0) - r; }
@@ -75,13 +75,10 @@ void main() {
     // Dark theme: light is bright ink on black. Light theme (paper): shadows carry the ink, lit faces keep a few dots.
     float v = mix(light, 0.22 + 0.78 * (1.0 - light), uPaper);
     float level = clamp(floor(v * 3.0 + bayer4(gl_FragCoord.xy)), 0.0, 3.0);
-    vec3 ink = level < 1.5 ? mix(uBg, uSignal, 0.45) : level < 2.5 ? uSignal : mix(uSignal, uFg, 0.55);
+    vec3 ink = level < 1.5 ? uInk1 : level < 2.5 ? uInk2 : uInk3;
     float a = level < 0.5 ? 0.0 : 1.0; // the darkest level is no ink at all
     gl_FragColor = vec4(ink * a, a);
 }`;
-
-// Theme tokens are plain #rrggbb (see globals.css)
-const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
 
 function program(gl) {
     const prog = gl.createProgram();
@@ -118,14 +115,12 @@ export default function DitherCubes({ solo = false, className = '' }) {
         const position = gl.getAttribLocation(prog, 'p');
         gl.enableVertexAttribArray(position);
         gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
-        const u = Object.fromEntries(['uRes', 'uTime', 'uTurn', 'uPaper', 'uGrow', 'uSolo', 'uZoom', 'uBg', 'uSignal', 'uFg'].map((n) => [n, gl.getUniformLocation(prog, n)]));
+        const u = Object.fromEntries(['uRes', 'uTime', 'uTurn', 'uPaper', 'uGrow', 'uSolo', 'uZoom', 'uInk1', 'uInk2', 'uInk3'].map((n) => [n, gl.getUniformLocation(prog, n)]));
 
         const readColors = () => {
-            const css = getComputedStyle(document.documentElement);
-            gl.uniform3fv(u.uBg, rgb(css.getPropertyValue('--background').trim()));
-            gl.uniform3fv(u.uSignal, rgb(css.getPropertyValue('--signal').trim()));
-            gl.uniform3fv(u.uFg, rgb(css.getPropertyValue('--foreground').trim()));
-            gl.uniform1f(u.uPaper, document.documentElement.dataset.theme === 'dark' ? 0 : 1);
+            const { levels, paper } = inkLevels();
+            [u.uInk1, u.uInk2, u.uInk3].forEach((loc, i) => gl.uniform3fv(loc, levels[i + 1].map((c) => c / 255)));
+            gl.uniform1f(u.uPaper, paper ? 1 : 0);
         };
         const resize = () => {
             canvas.width = Math.max(1, Math.round(canvas.clientWidth / DOT));
@@ -173,8 +168,7 @@ export default function DitherCubes({ solo = false, className = '' }) {
             cancelAnimationFrame(frame);
             io.disconnect();
             ro.disconnect();
-            themeWatch.disconnect();
-            gl.getExtension('WEBGL_lose_context')?.loseContext();
+            themeWatch.disconnect(); // the WebGL context is left for the browser to collect: losing it on purpose breaks Strict Mode's second run
         };
     }, [still, solo, progress]);
 

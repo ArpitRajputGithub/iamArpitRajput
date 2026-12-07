@@ -13,11 +13,12 @@ export default function DitherPhoto({ src, alt, size = 84 }) {
     const img = useRef(null);
     const canvas = useRef(null);
     const still = useReducedMotion();
-    const [phase, setPhase] = useState('photo'); // the server renders the photo; the browser swaps in dots, then back
+    // Starts as dots (an empty frame until the first dots are drawn), so the real photo never shows first.
+    // Without JavaScript the noscript style shows the photo (data-reveal); with reduced motion it shows straight away.
+    const [phase, setPhase] = useState('dots');
 
     useLayoutEffect(() => {
-        if (still) return;
-        setPhase('dots');
+        if (still) return setPhase('photo');
         const photo = img.current;
         let timer = 0;
         let cancelled = false;
@@ -55,18 +56,19 @@ export default function DitherPhoto({ src, alt, size = 84 }) {
             clearTimeout(timer);
             photo.removeEventListener('load', resolve);
         };
-    }, [still, size]);
+    }, [still]);
 
     const dots = phase === 'dots';
     return (
         <div className="relative shrink-0 overflow-hidden rounded-xl border border-line bg-surface" style={{ width: size, height: size }}>
             <img
                 ref={img}
+                data-reveal
                 src={src}
                 alt={alt}
                 width={size}
                 height={size}
-                className={`size-full object-cover grayscale-[35%] transition-opacity duration-300 ${dots ? 'opacity-0' : ''}`}
+                className={`size-full object-cover grayscale-[35%] transition-opacity duration-300 ${dots ? 'opacity-0 motion-reduce:opacity-100' : ''}`}
             />
             <canvas
                 ref={canvas}

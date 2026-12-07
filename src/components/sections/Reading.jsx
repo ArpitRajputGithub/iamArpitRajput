@@ -22,11 +22,11 @@ function Spine({ book, index, onPick }) {
             onClick={onPick}
             aria-label={`Pull out ${book.title} by ${book.author}`}
             style={{ background: book.color, height: heights[index % heights.length] }}
-            className="relative flex w-10 flex-col items-center justify-between overflow-hidden rounded-[3px] py-2 text-[#f6f1e7]"
+            className="relative isolate flex w-10 flex-col items-center justify-between overflow-hidden rounded-[3px] py-2 text-[#f6f1e7]"
         >
             {/* A round spine in printed dots: light down the left edge, shadow down the right */}
-            <span aria-hidden="true" className="dither-25 absolute inset-y-0 left-0 w-2 bg-white/30" />
-            <span aria-hidden="true" className="dither-50 absolute inset-y-0 right-0 w-2.5 bg-black/45" />
+            <span aria-hidden="true" className="dither-25 absolute inset-y-0 left-0 -z-10 w-2 bg-white/30" />
+            <span aria-hidden="true" className="dither-50 absolute inset-y-0 right-0 -z-10 w-2.5 bg-black/45" />
             <span className="w-full border-b border-white/25 pb-1.5 text-center font-mono text-[10px] uppercase">
                 {lastName(book.author).slice(0, 6)}
             </span>
@@ -91,7 +91,7 @@ export default function Reading() {
             </LayoutGroup>
 
             <div ref={infoRef} tabIndex={-1} aria-live="polite" className="min-h-40 min-w-0 [overflow-wrap:anywhere]">
-                <AnimatePresence mode="wait">
+                <AnimatePresence mode="wait" initial={false}>
                     <motion.div
                         key={book.title}
                         initial={{ opacity: 0, y: 10 }}

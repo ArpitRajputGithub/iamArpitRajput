@@ -78,7 +78,7 @@ export default function FunTabs() {
 
             <p className="mt-8 text-muted">{current.description}</p>
             {/* Cards swap with a quick fade when the tab changes */}
-            <AnimatePresence mode="wait">
+            <AnimatePresence mode="wait" initial={false}>
                 <motion.div
                     key={activeTab}
                     initial="hidden"

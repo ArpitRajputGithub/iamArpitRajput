@@ -34,7 +34,7 @@ export default function StackBuilder({ groups }) {
     // "reset" disappears once pressed, so keyboard focus goes back to the top of the tree
     const reset = () => {
         setStack([]);
-        treeRef.current?.querySelector('button')?.focus();
+        treeRef.current?.querySelector('button')?.focus({ preventScroll: true });
     };
 
     const toggle = (skill) => {

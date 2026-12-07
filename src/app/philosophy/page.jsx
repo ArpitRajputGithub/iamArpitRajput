@@ -47,6 +47,7 @@ export default function PhilosophyPage() {
                         as="li"
                         key={principle.title}
                         index={index}
+                        onLoad={index < 3}
                         className="grid gap-2 border-b border-line py-6 sm:grid-cols-[4rem_1fr]"
                     >
                         <span className="font-mono text-sm text-muted">{String(index + 1).padStart(2, '0')}</span>

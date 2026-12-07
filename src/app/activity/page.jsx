@@ -65,7 +65,7 @@ export default function ActivityPage() {
 
             <ol className="ml-4 border-l border-line">
                 {activities.map((activity, index) => (
-                    <Reveal as="li" key={activity.title} index={index} className="relative pb-10 pl-10 last:pb-0">
+                    <Reveal as="li" key={activity.title} index={index} onLoad={index < 3} className="relative pb-10 pl-10 last:pb-0">
                         <span
                             aria-hidden="true"
                             className="absolute top-0 -left-4 grid size-8 place-items-center rounded-full border border-line bg-card text-sm"

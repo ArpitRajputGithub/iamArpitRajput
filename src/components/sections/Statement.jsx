@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef } from 'react';
-import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
+import { motion, useScroll, useTransform } from 'motion/react';
 import DitherCubes from '../fx/DitherCubes';
 import DitherField from '../fx/DitherField';
 
@@ -10,12 +10,12 @@ const words = text.split(' ');
 const accentFrom = words.indexOf('creating'); // the last phrase is set in the signal colour
 
 // Each word's opacity follows its own slice of the scroll progress, so the sentence lights up as you read.
-// Unlit words stay readable (0.35), and with reduced motion every word is lit from the start.
-function Word({ progress, index, still, children }) {
+// Unlit words stay readable (0.35), and with reduced motion every word is lit from the start (CSS, so the server agrees).
+function Word({ progress, index, children }) {
     const start = index / words.length;
-    const opacity = useTransform(progress, [start, start + 1 / words.length], [still ? 1 : 0.35, 1]);
+    const opacity = useTransform(progress, [start, start + 1 / words.length], [0.35, 1]);
     return (
-        <motion.span data-reveal style={{ opacity }} className={index >= accentFrom ? 'text-signal' : undefined}>
+        <motion.span data-reveal style={{ opacity }} className={`motion-reduce:opacity-100! ${index >= accentFrom ? 'text-signal' : ''}`}>
             {children}{' '}
         </motion.span>
     );
@@ -23,7 +23,6 @@ function Word({ progress, index, still, children }) {
 
 export default function Statement() {
     const ref = useRef(null);
-    const still = useReducedMotion();
     // Fully lit by the time the sentence reaches the middle of the screen, where people read it
     const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.85', 'end 0.7'] });
 
@@ -34,7 +33,7 @@ export default function Statement() {
             <DitherField dense="bottom" scroll className="absolute inset-x-0 bottom-0 h-12" />
             <p ref={ref} className="text-4xl leading-[1.08] font-extrabold tracking-tight sm:text-6xl">
                 {words.map((word, i) => (
-                    <Word key={i} progress={scrollYProgress} index={i} still={still}>
+                    <Word key={i} progress={scrollYProgress} index={i}>
                         {word}
                     </Word>
                 ))}

@@ -31,7 +31,7 @@ export default function RecruitersPage() {
             />
 
             {/* What a recruiter opens first, before scrolling */}
-            <Reveal className="-mt-4 mb-10 flex flex-wrap gap-3">
+            <Reveal onLoad index={3} className="-mt-4 mb-10 flex flex-wrap gap-3">
                 <ButtonLink href="/downloads/resume.pdf" download>
                     <DownloadIcon size={16} /> Download Resume
                 </ButtonLink>
@@ -49,7 +49,7 @@ export default function RecruitersPage() {
 
             <div className="grid grid-cols-2 gap-3">
                 {highlights.map((item, index) => (
-                    <Reveal key={item.label} index={index}>
+                    <Reveal key={item.label} index={index + 4} onLoad>
                         <Card className="h-full">
                             <p className="font-mono text-xs uppercase tracking-[0.08em] text-muted">{item.label}</p>
                             <p className="mt-2 text-lg leading-snug font-bold">{item.value}</p>
@@ -75,9 +75,6 @@ export default function RecruitersPage() {
                 <div className="mt-6 flex flex-wrap gap-3">
                     <ButtonLink href={`mailto:${email}`}>
                         <MailIcon size={16} /> Send Email
-                    </ButtonLink>
-                    <ButtonLink href="/downloads/resume.pdf" variant="secondary" download>
-                        <DownloadIcon size={16} /> Download Resume
                     </ButtonLink>
                 </div>
             </Reveal>

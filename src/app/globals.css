@@ -57,7 +57,7 @@
   --border-strong: rgba(0, 0, 0, 0.3);
   --signal: #a35d00; /* amber, like spans in tracing tools: live data, active states. Darker on light for contrast. */
   --ok: #1f7a4a; /* green for 'healthy / running' status dots only */
-  --danger: #c81e1e; /* red for the on-call drill's alerts; ≥4.5:1 on white and on its own 15% tint */
+  --danger: #b91c1c; /* red for the on-call drill's alerts; 6.5:1 on white, 5:1 on its own 15% tint */
   color-scheme: light;
 }
 
@@ -236,14 +236,22 @@ dd {
 }
 .dither-25,
 .dither-50,
-.dither-75 {
+.dither-75,
+.spotlight::after,
+.book3d-front::before,
+.book3d-front::after,
+.book3d-spine::after {
   mask-size: calc(var(--dot) * 4) calc(var(--dot) * 4);
   mask-repeat: repeat;
 }
 .dither-25 {
   mask-image: var(--dither-25);
 }
-.dither-50 {
+.dither-50,
+.spotlight::after,
+.book3d-front::before,
+.book3d-front::after,
+.book3d-spine::after {
   mask-image: var(--dither-50);
 }
 .dither-75 {
@@ -267,8 +275,7 @@ dd {
 .spotlight::after {
   inset: 0;
   z-index: -1;
-  background: radial-gradient(220px circle at var(--x) var(--y), color-mix(in srgb, var(--signal) 45%, transparent), transparent 70%);
-  mask: var(--dither-50) 0 0 / calc(var(--dot) * 4) calc(var(--dot) * 4);
+  background: radial-gradient(220px circle at var(--x) var(--y), color-mix(in srgb, var(--signal) 32%, transparent), transparent 70%);
 }
 .spotlight::before {
   inset: -1px;
@@ -321,7 +328,6 @@ dd {
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  mask: var(--dither-50) 0 0 / calc(var(--dot) * 4) calc(var(--dot) * 4);
 }
 .book3d-front::before {
   background: linear-gradient(160deg, rgba(255, 255, 255, 0.4), transparent 45%);
@@ -343,7 +349,6 @@ dd {
   position: absolute;
   inset: 0;
   background: rgba(0, 0, 0, 0.5);
-  mask: var(--dither-50) 0 0 / calc(var(--dot) * 4) calc(var(--dot) * 4);
 }
 .book3d-pages {
   top: 3px;
