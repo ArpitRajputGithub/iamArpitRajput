@@ -25,6 +25,7 @@ export const pages = [
         title: 'For Recruiters',
         description: 'Quick overview: availability, skills, and hiring info',
         badge: 'Hiring',
+        keywords: 'hire job cv', // extra words the ⌘K search matches
         href: '/recruiters',
     },
     {
@@ -34,8 +35,8 @@ export const pages = [
         href: '/fun',
     },
     {
-        title: 'Resources & Downloads',
-        description: 'Resume, starter templates, API boilerplates, and resources',
+        title: 'Downloads',
+        description: 'My résumé and engineering notes',
         badge: 'Resources',
         href: '/downloads',
     },
@@ -48,10 +49,11 @@ export const pages = [
 ];
 
 // Shown on the home-page bookshelf and the Fun page. `current` marks the book that's pulled out first.
-// Covers are drawn with CSS from these colours (no cover images needed). `spine` = shorter label for the spine.
+// Covers are drawn with CSS from these colours (no cover images needed); each passes 4.5:1 with the cream title text.
+// `spine` = shorter label for the spine.
 export const books = [
-    { title: 'Clean Code', author: 'Robert C. Martin', color: '#a8584c', current: false },
-    { title: 'System Design Interview', spine: 'System Design', author: 'Alex Xu', color: '#4f7f74', current: false },
+    { title: 'Clean Code', author: 'Robert C. Martin', color: '#a4564a', current: false },
+    { title: 'System Design Interview', spine: 'System Design', author: 'Alex Xu', color: '#48746a', current: false },
     { title: 'Designing Data-Intensive Applications', spine: 'Data-Intensive Apps', author: 'Martin Kleppmann', color: '#2f4a6d', current: true },
-    { title: 'Atomic Habits', author: 'James Clear', color: '#8a6a3f', current: false },
+    { title: 'Atomic Habits', author: 'James Clear', color: '#87673d', current: false },
 ];

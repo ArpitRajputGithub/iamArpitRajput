@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { unlock } from '@/lib/secrets';
 import Reveal from '../Reveal';
@@ -30,6 +30,12 @@ function oneLiner(stack) {
 export default function StackBuilder({ groups }) {
     const [stack, setStack] = useState([]);
     const [message] = oneLiner(stack);
+    const treeRef = useRef(null);
+    // "reset" disappears once pressed, so keyboard focus goes back to the top of the tree
+    const reset = () => {
+        setStack([]);
+        treeRef.current?.querySelector('button')?.focus();
+    };
 
     const toggle = (skill) => {
         const next = stack.includes(skill) ? stack.filter((x) => x !== skill) : [...stack, skill];
@@ -39,7 +45,7 @@ export default function StackBuilder({ groups }) {
 
     return (
         <>
-            <div className="mt-1 grid gap-x-10 sm:grid-cols-2">
+            <div ref={treeRef} className="mt-1 grid gap-x-10 sm:grid-cols-2">
                 {groups.map(([group, skills], g) => {
                     const lastGroup = g === groups.length - 1;
                     return (
@@ -60,7 +66,7 @@ export default function StackBuilder({ groups }) {
                                                 aria-pressed={installed}
                                                 aria-label={skill}
                                                 onClick={() => toggle(skill)}
-                                                className={`group/dep flex w-full text-left transition-colors duration-150 ${installed ? 'text-signal' : 'text-muted hover:text-fg'}`}
+                                                className={`group/dep flex w-full items-center text-left transition-colors duration-150 pointer-coarse:min-h-7 ${installed ? 'text-signal' : 'text-muted hover:text-fg'}`}
                                             >
                                                 <span aria-hidden="true" className="whitespace-pre text-line-strong">
                                                     {lastGroup ? '   ' : '│  '}
@@ -92,7 +98,7 @@ export default function StackBuilder({ groups }) {
                             <p className="text-muted">
                                 <span className="text-signal">$</span> npm install {stack.map((s) => s.toLowerCase()).join(' ')}
                             </p>
-                            <button type="button" onClick={() => setStack([])} className="shrink-0 text-xs text-muted hover:text-fg">
+                            <button type="button" onClick={reset} className="-my-1 shrink-0 px-2 py-1 text-xs text-muted hover:text-fg pointer-coarse:min-h-7">
                                 reset
                             </button>
                         </div>

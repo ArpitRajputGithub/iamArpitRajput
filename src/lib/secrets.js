@@ -63,11 +63,13 @@ export function onUnlock(listener) {
     return () => unlockListeners.delete(listener);
 }
 
-// Explorer: unlocked once every sub-page has been opened at least once
+export const PAGE_COUNT = PAGE_PATHS.length;
+
+// Explorer: unlocked once every sub-page has been opened at least once. Returns how many have been opened.
 export function recordVisit(path) {
-    if (!PAGE_PATHS.includes(path)) return;
-    visitedThisVisit.add(path);
-    const visited = [...new Set([...readJSON(VISITED_KEY, []), ...visitedThisVisit])];
+    if (PAGE_PATHS.includes(path)) visitedThisVisit.add(path);
+    const visited = [...new Set([...readJSON(VISITED_KEY, []), ...visitedThisVisit])].filter((p) => PAGE_PATHS.includes(p));
     writeJSON(VISITED_KEY, visited);
-    if (PAGE_PATHS.every((p) => visited.includes(p))) unlock('explorer');
+    if (visited.length === PAGE_COUNT) unlock('explorer');
+    return visited.length;
 }

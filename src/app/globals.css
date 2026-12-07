@@ -57,6 +57,8 @@
   --border-strong: rgba(0, 0, 0, 0.3);
   --signal: #a35d00; /* amber, like spans in tracing tools: live data, active states. Darker on light for contrast. */
   --ok: #1f7a4a; /* green for 'healthy / running' status dots only */
+  --danger: #c81e1e; /* red for the on-call drill's alerts; ≥4.5:1 on white and on its own 15% tint */
+  color-scheme: light;
 }
 
 /* ---------- Design tokens (dark) ---------- */
@@ -70,6 +72,8 @@
   --border-strong: rgba(255, 255, 255, 0.28);
   --signal: #f2a93b;
   --ok: #5fcf8a;
+  --danger: #ef4444;
+  color-scheme: dark; /* native scrollbars and form controls follow the theme */
 }
 
 /* Expose tokens as Tailwind classes: bg-bg, bg-surface, bg-card, text-fg, text-muted, border-line, … */
@@ -84,6 +88,7 @@
   --color-line-strong: var(--border-strong);
   --color-signal: var(--signal);
   --color-ok: var(--ok);
+  --color-danger: var(--danger);
   --font-sans: 'Cabinet Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; /* system labels, tags, dates */
 }
@@ -114,6 +119,47 @@ body {
   color: var(--foreground);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+}
+
+/* No lone word on the last line of a heading or paragraph */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+p,
+li,
+dd {
+  text-wrap: pretty;
+}
+
+/* Reveal with onLoad (components/Reveal.jsx): runs from the first paint, before JavaScript loads */
+@keyframes reveal-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+.reveal-load {
+  animation: reveal-in var(--duration-slow) var(--ease) both;
+  animation-delay: calc(var(--i, 0) * var(--stagger));
+}
+
+/* Keyboard users can jump past the nav (components in layout.jsx) */
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 70;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--foreground);
+  color: var(--background);
+  font-size: 14px;
+  transform: translateY(-200%);
+}
+.skip-link:focus-visible {
+  transform: none;
 }
 
 ::selection {
@@ -162,10 +208,20 @@ body {
   .marquee-track {
     animation: none;
   }
+  /* Entrances and toasts fade in place instead of sliding */
+  .reveal-load {
+    animation-name: fade-in;
+  }
   *,
   *::before,
   *::after {
     transition-property: opacity, color, background-color, border-color !important;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
   }
 }
 
@@ -331,6 +387,7 @@ body {
   left: 50%;
   bottom: 24px;
   z-index: 60;
+  width: max-content; /* centred with left:50%, it would otherwise shrink to half the screen on phones */
   max-width: calc(100vw - 32px);
   transform: translateX(-50%);
   padding: 10px 16px;
@@ -377,5 +434,13 @@ body {
   }
   .postmortem {
     top: 108px;
+  }
+}
+
+/* Reduced motion: the toasts fade in place instead of sliding (after their own rules so this wins) */
+@media (prefers-reduced-motion: reduce) {
+  .secret-toast,
+  .postmortem {
+    animation-name: fade-in;
   }
 }

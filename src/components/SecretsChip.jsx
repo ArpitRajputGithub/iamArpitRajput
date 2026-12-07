@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { usePathname } from 'next/navigation';
 import { email } from '@/lib/site';
-import { SECRETS, onUnlock, recordVisit, useSecrets } from '@/lib/secrets';
+import { PAGE_COUNT, SECRETS, onUnlock, recordVisit, useSecrets } from '@/lib/secrets';
 
 const total = SECRETS.length;
 
@@ -14,6 +14,7 @@ export default function SecretsChip() {
     const found = useSecrets();
     const pathname = usePathname();
     const [toast, setToast] = useState(null);
+    const [pagesSeen, setPagesSeen] = useState(0);
 
     // Listen before recording the visit below: on a direct page load the visit itself can unlock a secret
     useEffect(
@@ -28,7 +29,9 @@ export default function SecretsChip() {
         []
     );
 
-    useEffect(() => recordVisit(pathname), [pathname]);
+    useEffect(() => {
+        setPagesSeen(recordVisit(pathname));
+    }, [pathname]);
 
     // Normal finds fade out by themselves; the "found everything" card stays until closed
     useEffect(() => {
@@ -70,14 +73,19 @@ export default function SecretsChip() {
                                 </span>
                                 <span>
                                     <span className={isFound ? 'text-fg' : 'text-muted'}>{isFound ? s.label : '???'}</span>
-                                    {!isFound && <span className="block text-xs text-muted">{s.hint}</span>}
+                                    {!isFound && (
+                                        <span className="block text-xs text-muted">
+                                            {s.hint}
+                                            {s.id === 'explorer' && ` (${pagesSeen}/${PAGE_COUNT} so far)`}
+                                        </span>
+                                    )}
                                 </span>
                             </li>
                         );
                     })}
                 </ul>
                 {done && (
-                    <a href={sayHi} className="mt-4 block rounded-lg border border-signal/40 bg-signal/10 px-3 py-2 text-sm text-signal">
+                    <a href={sayHi} className="mt-4 block rounded-lg border border-signal/40 bg-signal/10 px-3 py-2 text-sm text-fg">
                         You found everything. Say hi? →
                     </a>
                 )}

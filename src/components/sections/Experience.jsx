@@ -44,7 +44,6 @@ const experiences = [
         duration: 'Dec 2024 - Apr 2025',
         description: 'Architected and developed social networking features using React Native and Node.js, enhancing user experience and system scalability.',
         highlights: [
-            'Architected and developed social networking features using React Native and Node.js, enhancing user experience and system scalability',
             'Optimized API response times, reducing backend latency by 40% and improving engagement by 25%',
             'Implemented MongoDB schemas for efficient data retrieval, improving database query performance and application responsiveness',
             'Delivered 15+ features in agile sprints, collaborating with PMs and designers',
@@ -56,7 +55,7 @@ const experiences = [
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const toMonth = (text) => {
     if (text === 'Present') {
-        const now = new Date(); // ponytail: evaluated at build time, so a running role's AGE updates on each deploy
+        const now = new Date(); // evaluated when the page renders; layout.jsx re-renders it daily
         return now.getFullYear() * 12 + now.getMonth();
     }
     const [month, year] = text.split(' ');
@@ -80,16 +79,20 @@ export default function Experience() {
                     <span>Company</span>
                     <span className="hidden sm:block">Role</span>
                     <span>Status</span>
-                    <span>Age</span>
+                    <span>Tenure</span>
                 </div>
                 {experiences.map((exp, index) => {
                     const running = exp.duration.endsWith('Present');
                     return (
                         <details key={exp.company} className="group border-t border-line first-of-type:border-t-0" open={index === 0}>
                             <summary className="grid cursor-pointer list-none grid-cols-[1fr_auto_3.5rem] items-center gap-x-4 px-4 py-3 transition-colors duration-150 hover:bg-surface sm:grid-cols-[7rem_1fr_7.5rem_3.5rem] [&::-webkit-details-marker]:hidden">
-                                <span className="flex items-center gap-2 text-fg">
+                                <span className="flex min-w-0 items-baseline gap-2 text-fg">
                                     <span className="text-muted transition-transform duration-150 group-open:rotate-90">›</span>
-                                    {exp.company.toLowerCase()}
+                                    <span className="min-w-0">
+                                        {exp.company.toLowerCase()}
+                                        {/* The Role column is hidden on phones, so the role sits under the company there */}
+                                        <span className="block truncate text-[11px] text-muted sm:hidden">{exp.title}</span>
+                                    </span>
                                 </span>
                                 <span className="hidden truncate text-muted sm:block">{exp.title}</span>
                                 <span className={`flex items-center gap-1.5 ${running ? 'text-ok' : 'text-muted'}`}>
@@ -119,7 +122,7 @@ export default function Experience() {
                                 )}
                                 {exp.highlights && (
                                     <>
-                                        <dt className="text-muted">Events</dt>
+                                        <dt className="text-muted">Highlights</dt>
                                         <dd>
                                             <ul className="list-disc space-y-1.5 pl-4 font-sans text-sm text-muted marker:text-signal">
                                                 {exp.highlights.map((highlight) => (

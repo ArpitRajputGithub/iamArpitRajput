@@ -1,7 +1,7 @@
-import { email } from '@/lib/site';
+import { email, socials } from '@/lib/site';
 import Reveal from '@/components/Reveal';
 import { ButtonLink, Card, PageHeader, Tag } from '@/components/ui';
-import { DownloadIcon, MailIcon } from '@/components/icons';
+import { DownloadIcon, MailIcon, socialIcons } from '@/components/icons';
 
 export const metadata = {
     title: 'For Recruiters',
@@ -24,7 +24,28 @@ const highlights = [
 export default function RecruitersPage() {
     return (
         <div className="pb-20">
-            <PageHeader href="/recruiters" title="For Recruiters" />
+            <PageHeader
+                href="/recruiters"
+                title="For Recruiters"
+                intro="Software Engineer at Vaatun, building backends with NestJS, FastAPI, PostgreSQL and Kubernetes."
+            />
+
+            {/* What a recruiter opens first, before scrolling */}
+            <Reveal className="-mt-4 mb-10 flex flex-wrap gap-3">
+                <ButtonLink href="/downloads/resume.pdf" download>
+                    <DownloadIcon size={16} /> Download Resume
+                </ButtonLink>
+                {socials
+                    .filter((s) => s.icon !== 'x')
+                    .map(({ label, href, icon }) => {
+                        const Icon = socialIcons[icon];
+                        return (
+                            <ButtonLink key={href} href={href} variant="secondary">
+                                <Icon size={16} /> {label}
+                            </ButtonLink>
+                        );
+                    })}
+            </Reveal>
 
             <div className="grid grid-cols-2 gap-3">
                 {highlights.map((item, index) => (

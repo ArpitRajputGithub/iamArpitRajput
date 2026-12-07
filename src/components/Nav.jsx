@@ -48,7 +48,7 @@ export default function Nav() {
                     Arpit Rajput
                 </Link>
 
-                <ul className="order-last -ml-3 flex w-full text-sm sm:order-none sm:ml-auto sm:w-auto">
+                <ul className="order-last -ml-3 flex w-full flex-wrap text-sm sm:order-none sm:ml-auto sm:w-auto">
                     {links.map((link) => (
                         <li key={link.id} className="relative">
                             {/* The highlight pill is one shared element that glides between links (layoutId) */}

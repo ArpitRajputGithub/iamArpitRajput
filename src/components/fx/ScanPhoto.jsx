@@ -19,10 +19,10 @@ export default function ScanPhoto({ src, alt, size = 88 }) {
             />
             <motion.span
                 aria-hidden="true"
-                className="absolute inset-x-0 h-px bg-signal shadow-[0_0_10px_var(--signal)]"
-                initial={{ top: '0%', opacity: 1 }}
-                animate={{ top: '100%', opacity: 0 }}
-                transition={{ top: scan, opacity: { delay: scan.delay + scan.duration, duration: 0.25 } }}
+                className="absolute inset-x-0 top-0 h-px bg-signal shadow-[0_0_10px_var(--signal)]"
+                initial={{ y: 0, opacity: 1 }}
+                animate={{ y: size, opacity: 0 }}
+                transition={{ y: scan, opacity: { delay: scan.delay + scan.duration, duration: 0.25 } }}
             />
             {/* faint scanlines over the photo */}
             <span

@@ -30,7 +30,7 @@ export default function CommandPalette() {
     const isTerminal = query.startsWith('>');
 
     const goToSection = (id) => {
-        if (location.pathname === '/') document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+        if (location.pathname === '/') document.getElementById(id)?.scrollIntoView(); // CSS scroll-behavior decides: smooth, or instant with reduced motion
         else router.push(`/#${id}`);
     };
     const notify = (text) => {
@@ -40,7 +40,7 @@ export default function CommandPalette() {
 
     const commands = [
         ...sections.map((s) => ({ group: 'Jump to', label: s, hint: '#', run: () => goToSection(s.toLowerCase()) })),
-        ...pages.map((p) => ({ group: 'Pages', label: p.title, hint: p.badge, run: () => router.push(p.href) })),
+        ...pages.map((p) => ({ group: 'Pages', label: p.title, hint: p.badge, keywords: p.keywords, run: () => router.push(p.href) })),
         {
             group: 'Actions',
             label: 'Copy email address',
@@ -48,11 +48,13 @@ export default function CommandPalette() {
             run: () => navigator.clipboard.writeText(email).then(() => notify('Email copied')),
         },
         { group: 'Actions', label: 'Toggle dark mode', hint: 'theme', run: () => toggleTheme() },
-        { group: 'Actions', label: 'Download résumé', hint: 'PDF', run: downloadResume },
+        { group: 'Actions', label: 'Download résumé', hint: 'PDF', keywords: 'cv', run: downloadResume },
         ...socials.map((s) => ({ group: 'Elsewhere', label: s.label, hint: '↗', run: () => window.open(s.href, '_blank', 'noopener') })),
     ];
-    const q = query.trim().toLowerCase();
-    const results = isTerminal ? [] : commands.filter((c) => `${c.group} ${c.label}`.toLowerCase().includes(q));
+    // Accents don't count, so "resume" finds "résumé"
+    const plain = (text) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const q = plain(query.trim());
+    const results = isTerminal ? [] : commands.filter((c) => plain(`${c.group} ${c.label} ${c.hint} ${c.keywords ?? ''}`).includes(q));
 
     // Terminal commands. Each returns lines to print; `then` runs after the palette closes (for navigation).
     const terminal = {
@@ -253,7 +255,11 @@ export default function CommandPalette() {
                     </div>
                 ) : (
                     <ul ref={listRef} id="palette-results" role="listbox" className="max-h-[min(60vh,420px)] overflow-y-auto p-2">
-                        {results.length === 0 && <li className="px-3 py-6 text-center text-sm text-muted">No results for “{query}”</li>}
+                        {results.length === 0 && (
+                            <li className="px-3 py-6 text-center text-sm text-muted">
+                                No results for “{query}”. Type <kbd className="kbd">&gt;</kbd> to open the terminal.
+                            </li>
+                        )}
                         {results.map((c, i) => {
                             const heading = c.group !== lastGroup ? (lastGroup = c.group) : null;
                             return (
@@ -264,6 +270,7 @@ export default function CommandPalette() {
                                     <button
                                         id={`palette-${i}`}
                                         role="option"
+                                        tabIndex={-1} // arrow keys move through the list; Tab leaves it
                                         aria-selected={i === active}
                                         onMouseMove={() => setActive(i)}
                                         onClick={() => run(c)}

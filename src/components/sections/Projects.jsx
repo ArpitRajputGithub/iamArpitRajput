@@ -37,7 +37,7 @@ export default function Projects() {
                                     className="mt-1 shrink-0 text-muted transition duration-150 ease-smooth group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-fg"
                                 />
                             </div>
-                            <p className="mt-2 text-muted">{project.description}</p>
+                            <p className="mt-2 max-w-[65ch] text-muted">{project.description}</p>
                             <div className="mt-4 flex flex-wrap gap-2">
                                 {project.tech.map((tech) => (
                                     <Tag key={tech}>{tech}</Tag>

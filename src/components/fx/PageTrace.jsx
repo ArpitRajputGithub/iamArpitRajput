@@ -27,8 +27,11 @@ export default function PageTrace() {
                 [nav.domInteractive, Math.max(nav.domInteractive, hydrateEnd)],
             ];
             const total = Math.max(...ends.map(([, end]) => end), 1);
+            const path = new URL(nav.name).pathname;
             setTrace({
-                path: new URL(nav.name).pathname,
+                path,
+                // Reached by an in-site link, the only full page load this visit had was a different page
+                earlier: path !== location.pathname,
                 status: nav.responseStatus || 200,
                 total,
                 spans: ends.map(([start, end], i) => ({ name: NAMES[i], start, end })),
@@ -81,7 +84,9 @@ export default function PageTrace() {
             </ol>
 
             <figcaption className="border-t border-dashed border-line px-4 py-2.5 text-[11px] text-muted">
-                This page, as your browser just loaded it. Measured on your device, sent nowhere.
+                {trace?.earlier
+                    ? 'The first page of this visit, as your browser loaded it. Measured on your device, sent nowhere.'
+                    : 'This page, as your browser just loaded it. Measured on your device, sent nowhere.'}
             </figcaption>
         </figure>
     );

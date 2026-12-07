@@ -6,6 +6,9 @@ import MotionProvider from '@/components/MotionProvider';
 import CommandPalette from '@/components/CommandPalette';
 import SpotlightTracker from '@/components/fx/SpotlightTracker';
 
+// Re-render pages once a day, so build-time values (a running role's tenure, the footer year) stay current
+export const revalidate = 86400;
+
 export const metadata = {
     metadataBase: new URL('https://iamarpitrajput.dev'),
     title: {
@@ -62,15 +65,22 @@ export default function RootLayout({ children }) {
             `,
                     }}
                 />
+                {/* Without JavaScript, scroll-in sections would stay invisible: show them */}
+                <noscript dangerouslySetInnerHTML={{ __html: '<style>[data-reveal]{opacity:1!important;transform:none!important}</style>' }} />
             </head>
             <body>
                 <MotionProvider>
+                    <a href="#main" className="skip-link">
+                        Skip to content
+                    </a>
                     <Nav />
                     {/* One reading column with dashed edges, carried over from the original site */}
                     <div className="mx-auto max-w-3xl px-6 sm:border-x sm:border-dashed sm:border-line-strong">
                         {/* Page changes cross-fade instead of blinking (View Transitions API) */}
                         <ViewTransition>
-                            <main>{children}</main>
+                            <main id="main" tabIndex={-1} className="outline-none">
+                                {children}
+                            </main>
                         </ViewTransition>
                         <Footer />
                     </div>

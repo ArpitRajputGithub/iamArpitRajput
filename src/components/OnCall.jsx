@@ -48,6 +48,7 @@ export default function OnCall() {
     const [announcement, setAnnouncement] = useState('');
     const startedAt = useRef(0);
     const playAgainRef = useRef(null);
+    const statusRef = useRef(null);
 
     useEffect(() => setBest(readJSON(BEST_KEY, null)), []);
 
@@ -111,10 +112,13 @@ export default function OnCall() {
         if (phase === 'done') playAgainRef.current?.focus();
     }, [phase]);
 
-    const resolve = (id) =>
-        setRound((list) => list.map((a) => (a.id === id && a.resolvedAt === null ? { ...a, resolvedAt: performance.now() - startedAt.current } : a)));
-
     const showing = round.filter((a) => a.at <= elapsed && a.resolvedAt === null);
+    const resolve = (id) => {
+        setRound((list) => list.map((a) => (a.id === id && a.resolvedAt === null ? { ...a, resolvedAt: performance.now() - startedAt.current } : a)));
+        // The pressed alert disappears: move keyboard focus to the next open one, or back to the status button
+        const next = showing.find((a) => a.id !== id);
+        (next ? document.querySelector(`[data-alert="${next.id}"]`) : statusRef.current)?.focus({ preventScroll: true }); // never jump the page to the footer
+    };
     const open = round.filter((a) => a.resolvedAt === null).length;
     const secondsLeft = Math.max(0, Math.ceil((PAGER_MS - elapsed) / 1000));
     const running = phase === 'running';
@@ -123,12 +127,13 @@ export default function OnCall() {
         <>
             {/* One button for both states, so keyboard focus stays put when the drill starts or stops */}
             <button
+                ref={statusRef}
                 type="button"
                 onClick={running ? stop : start}
                 aria-label={running ? 'Stop the simulated incident drill' : 'All systems operational. Start a simulated incident drill'}
-                className={`group flex items-center gap-1.5 transition-colors duration-150 ${running ? 'text-red-500' : 'hover:text-fg'}`}
+                className={`group flex min-h-6 items-center gap-1.5 transition-colors duration-150 pointer-coarse:min-h-8 ${running ? 'text-danger' : 'hover:text-fg'}`}
             >
-                <span className={`size-1.5 rounded-full ${running ? 'animate-pulse bg-red-500 motion-reduce:animate-none' : 'bg-ok'}`} />
+                <span className={`size-1.5 rounded-full ${running ? 'animate-pulse bg-danger motion-reduce:animate-none' : 'bg-ok'}`} />
                 {running ? (
                     <>
                         {open} open · {secondsLeft}s · simulated · <span className="underline decoration-dotted underline-offset-2">stop</span>
@@ -136,7 +141,8 @@ export default function OnCall() {
                 ) : (
                     <>
                         all systems operational
-                        <span className="hidden text-signal group-hover:inline group-focus-visible:inline">· simulate an incident?</span>
+                        {/* Shown on hover or focus; touch screens have no hover, so there it always shows */}
+                        <span className="hidden text-signal group-hover:inline group-focus-visible:inline pointer-coarse:inline">· simulate an incident?</span>
                         {best !== null && <span className="hidden sm:inline">· best MTTR {best.toFixed(1)}s</span>}
                     </>
                 )}
@@ -152,6 +158,7 @@ export default function OnCall() {
                             {showing.map((a) => (
                                 <motion.button
                                     key={a.id}
+                                    data-alert={a.id}
                                     type="button"
                                     onClick={() => resolve(a.id)}
                                     initial={{ opacity: 0, scale: 0.6 }}
@@ -160,10 +167,10 @@ export default function OnCall() {
                                     transition={{ type: 'spring', stiffness: 420, damping: 22 }}
                                     style={{ left: a.left, top: a.top, maxWidth: 'calc(100vw - 16px)' }}
                                     aria-label={`Resolve simulated alert: ${a.text}`}
-                                    className="fixed z-50 flex items-center gap-2 overflow-hidden rounded-lg border border-red-500/60 bg-card px-3 py-2 font-mono text-xs whitespace-nowrap text-fg shadow-[0_12px_30px_-12px_rgba(239,68,68,0.6)] hover:border-red-500"
+                                    className="fixed z-50 flex items-center gap-2 overflow-hidden rounded-lg border border-danger/60 bg-card px-3 py-2 font-mono text-xs whitespace-nowrap text-fg shadow-[0_12px_30px_-12px_color-mix(in_srgb,var(--danger)_60%,transparent)] hover:border-danger"
                                 >
-                                    <span className="size-2 shrink-0 animate-pulse rounded-full bg-red-500 motion-reduce:animate-none" />
-                                    <span className="shrink-0 rounded bg-red-500/15 px-1 text-[10px] text-red-500">{a.sev}</span>
+                                    <span className="size-2 shrink-0 animate-pulse rounded-full bg-danger motion-reduce:animate-none" />
+                                    <span className="shrink-0 rounded bg-danger/15 px-1 text-[11px] text-danger">{a.sev}</span>
                                     <span className="truncate">{a.text}</span>
                                     <span className="shrink-0 text-muted">· simulated · resolve</span>
                                 </motion.button>
@@ -173,7 +180,7 @@ export default function OnCall() {
                         {phase === 'done' && result && (
                             <div className="postmortem font-mono text-xs">
                                 <p className="tracking-[0.08em] text-muted uppercase">Postmortem · simulated drill</p>
-                                <p className={`mt-2 text-sm ${result.allResolved ? 'text-ok' : 'text-red-500'}`}>
+                                <p className={`mt-2 text-sm ${result.allResolved ? 'text-ok' : 'text-danger'}`}>
                                     {result.resolved}/{SPAWN_AT_MS.length} alerts resolved
                                     {result.allResolved ? '' : ' · pager escalated 😬'}
                                 </p>

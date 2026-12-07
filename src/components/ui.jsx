@@ -61,11 +61,12 @@ export function PageHeader({ href, title, intro }) {
     );
 }
 
-// Pill with a status dot; the dot and border light up amber on hover
+// Pill with a status dot. Inside a linked card (`group`) the pills light up amber with the card's hover;
+// on their own they stay still, so they never look clickable when they aren't.
 export function Tag({ children }) {
     return (
-        <span className="group/tag inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-2.5 py-0.5 font-mono text-xs text-muted transition-colors duration-150 hover:border-signal/50 hover:bg-signal/10 hover:text-fg">
-            <span className="size-1.5 rounded-full bg-line-strong transition-colors duration-150 group-hover/tag:bg-signal" />
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-2.5 py-0.5 font-mono text-xs text-muted transition-colors duration-150 group-hover:border-signal/50 group-hover:text-fg">
+            <span className="size-1.5 rounded-full bg-line-strong transition-colors duration-150 group-hover:bg-signal" />
             {children}
         </span>
     );
@@ -125,7 +126,8 @@ export function ListRow({ href, title, meta, download, children }) {
                 {children && <p className="mt-1 text-muted">{children}</p>}
             </div>
             <div className="flex shrink-0 items-center gap-3 pt-1">
-                {meta && <span className="hidden font-mono text-xs text-muted sm:inline">{meta}</span>}
+                {/* File types stay visible on phones; page badges only repeat the title, so they hide there */}
+                {meta && <span className={`font-mono text-xs text-muted ${download ? '' : 'hidden sm:inline'}`}>{meta}</span>}
                 <Icon
                     size={16}
                     className="text-muted transition duration-150 ease-smooth group-hover:translate-x-1 group-hover:text-fg"

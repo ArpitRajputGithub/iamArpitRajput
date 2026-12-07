@@ -94,7 +94,7 @@ export default function FunTabs() {
                             transition={{ duration: 0.3 }}
                             className="rounded-xl border border-line bg-card p-5"
                         >
-                            <h3 className="font-bold">{item.title}</h3>
+                            <h2 className="font-bold">{item.title}</h2>
                             <p className="mt-1 text-sm text-muted">{item.subtitle}</p>
                         </motion.div>
                     ))}

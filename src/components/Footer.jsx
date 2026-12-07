@@ -5,7 +5,8 @@ import OnCall from './OnCall';
 import { Eyebrow } from './ui';
 import { MailIcon, socialIcons } from './icons';
 
-const linkLook = 'inline-flex items-center gap-2 text-muted transition-colors duration-150 hover:text-fg';
+// Taller on touch screens so each link is an easy tap; long text (the email) wraps instead of being cut off
+const linkLook = 'inline-flex min-w-0 items-center gap-2 text-muted transition-colors duration-150 [overflow-wrap:anywhere] hover:text-fg pointer-coarse:min-h-8';
 
 export default function Footer() {
     return (
@@ -23,7 +24,7 @@ export default function Footer() {
                         ))}
                     </ul>
                 </div>
-                <div>
+                <div className="min-w-0">
                     <Eyebrow>Elsewhere</Eyebrow>
                     <ul className="mt-4 space-y-2">
                         {socials.map(({ label, href, icon }) => {

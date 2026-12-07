@@ -34,12 +34,14 @@ export default function ThemeToggle() {
                 const { left, top, width, height } = e.currentTarget.getBoundingClientRect();
                 toggleTheme(left + width / 2, top + height / 2);
             }}
-            aria-label="Toggle dark mode"
             className="grid size-9 place-items-center rounded-full border border-line text-fg transition duration-150 ease-smooth hover:rotate-12 hover:border-line-strong"
         >
             {/* Icons switch with CSS, so the right one shows on first paint (no flash) */}
             <MoonIcon size={16} className="dark:hidden" />
             <SunIcon size={16} className="hidden dark:block" />
+            {/* The name says where the button takes you, and switches with the theme like the icons */}
+            <span className="sr-only dark:hidden">Switch to dark theme</span>
+            <span className="hidden dark:inline dark:sr-only">Switch to light theme</span>
         </button>
     );
 }
