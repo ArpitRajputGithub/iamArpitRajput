@@ -66,10 +66,12 @@ export default function PageTrace() {
                     return (
                         <li key={name} className="grid grid-cols-[7.5rem_1fr_4rem] items-center gap-3 sm:grid-cols-[8.5rem_1fr_4.5rem]">
                             <span className="truncate text-muted">{name}</span>
-                            <span className="relative h-2 rounded-sm bg-line/60">
+                            <span className="relative h-3">
+                                {/* The empty track is faint dots; the bar is denser dots, more for longer steps */}
+                                <span aria-hidden="true" className="dither-25 absolute inset-0 bg-line-strong" />
                                 {span && (
                                     <motion.span
-                                        className={`absolute inset-y-0 origin-left rounded-sm ${name === 'react.hydrate' ? 'bg-fg' : 'bg-signal'}`}
+                                        className={`absolute inset-y-0 origin-left ${name === 'react.hydrate' ? 'bg-fg' : 'bg-signal'} ${width >= 30 ? 'dither-75' : 'dither-50'}`}
                                         style={{ left: `${left}%`, width: `${width}%` }}
                                         initial={{ scaleX: 0 }}
                                         animate={{ scaleX: 1 }}

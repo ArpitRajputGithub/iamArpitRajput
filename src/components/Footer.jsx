@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { email, pages, socials } from '@/lib/site';
 import Reveal from './Reveal';
 import OnCall from './OnCall';
+import DitherField from './fx/DitherField';
 import { Eyebrow } from './ui';
 import { MailIcon, socialIcons } from './icons';
 
@@ -10,7 +11,8 @@ const linkLook = 'inline-flex min-w-0 items-center gap-2 text-muted transition-c
 
 export default function Footer() {
     return (
-        <footer className="border-t border-dashed border-line-strong text-sm">
+        <footer className="relative border-t border-dashed border-line-strong text-sm">
+            <DitherField dense="top" scroll className="absolute inset-x-0 top-0 h-10" />
             <div className="grid gap-10 py-14 sm:grid-cols-2">
                 <div>
                     <Eyebrow>Explore</Eyebrow>
@@ -58,6 +60,11 @@ export default function Footer() {
                     <span className="block text-signal"> */</span>
                 </blockquote>
             </Reveal>
+
+            {/* The noise floor: a band of drifting dots that the status bar sits on */}
+            <div className="-mx-6">
+                <DitherField dense="bottom" live className="h-12" />
+            </div>
 
             {/* Editor-style status bar; its status is also the start button of the on-call game */}
             <div className="-mx-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-line bg-card px-6 py-2 font-mono text-[11px] text-muted">

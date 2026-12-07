@@ -225,8 +225,33 @@ dd {
   }
 }
 
+/* ---------- Dither: the site's printed-dot texture ----------
+   A 4×4 Bayer dot pattern (the same one lib/dither.js and the WebGL cluster use) as a mask, so the element's own
+   background colour is the ink. 3px dots; 25 / 50 / 75% of the dots inked. */
+:root {
+  --dot: 3px;
+  --dither-25: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='1' height='1'/%3E%3Crect x='2' y='0' width='1' height='1'/%3E%3Crect x='0' y='2' width='1' height='1'/%3E%3Crect x='2' y='2' width='1' height='1'/%3E%3C/svg%3E");
+  --dither-50: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='1' height='1'/%3E%3Crect x='2' y='0' width='1' height='1'/%3E%3Crect x='1' y='1' width='1' height='1'/%3E%3Crect x='3' y='1' width='1' height='1'/%3E%3Crect x='0' y='2' width='1' height='1'/%3E%3Crect x='2' y='2' width='1' height='1'/%3E%3Crect x='1' y='3' width='1' height='1'/%3E%3Crect x='3' y='3' width='1' height='1'/%3E%3C/svg%3E");
+  --dither-75: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='1' height='1'/%3E%3Crect x='1' y='0' width='1' height='1'/%3E%3Crect x='2' y='0' width='1' height='1'/%3E%3Crect x='3' y='0' width='1' height='1'/%3E%3Crect x='1' y='1' width='1' height='1'/%3E%3Crect x='3' y='1' width='1' height='1'/%3E%3Crect x='0' y='2' width='1' height='1'/%3E%3Crect x='1' y='2' width='1' height='1'/%3E%3Crect x='2' y='2' width='1' height='1'/%3E%3Crect x='3' y='2' width='1' height='1'/%3E%3Crect x='1' y='3' width='1' height='1'/%3E%3Crect x='3' y='3' width='1' height='1'/%3E%3C/svg%3E");
+}
+.dither-25,
+.dither-50,
+.dither-75 {
+  mask-size: calc(var(--dot) * 4) calc(var(--dot) * 4);
+  mask-repeat: repeat;
+}
+.dither-25 {
+  mask-image: var(--dither-25);
+}
+.dither-50 {
+  mask-image: var(--dither-50);
+}
+.dither-75 {
+  mask-image: var(--dither-75);
+}
+
 /* Cursor spotlight on cards (pointer position comes from components/fx/SpotlightTracker.jsx):
-   ::after = soft glow inside, ::before = brighter mint rim drawn only on the border (masked to a 1px ring) */
+   ::after = a patch of amber dots around the cursor, ::before = brighter rim drawn only on the border (masked to a 1px ring) */
 .spotlight::before,
 .spotlight::after {
   content: '';
@@ -236,9 +261,14 @@ dd {
   opacity: 0;
   transition: opacity var(--duration-base) var(--ease);
 }
+.spotlight {
+  isolation: isolate; /* lets the dots below sit under the card's text */
+}
 .spotlight::after {
   inset: 0;
-  background: radial-gradient(420px circle at var(--x) var(--y), color-mix(in srgb, var(--foreground) 6%, transparent), transparent 45%);
+  z-index: -1;
+  background: radial-gradient(220px circle at var(--x) var(--y), color-mix(in srgb, var(--signal) 45%, transparent), transparent 70%);
+  mask: var(--dither-50) 0 0 / calc(var(--dot) * 4) calc(var(--dot) * 4);
 }
 .spotlight::before {
   inset: -1px;
@@ -278,9 +308,26 @@ dd {
   inset: 0;
   transform: translateZ(calc(var(--d) / 2));
   border-radius: 2px 5px 5px 2px;
+  isolation: isolate; /* the dotted shading below sits under the title */
   background:
     linear-gradient(90deg, rgba(0, 0, 0, 0.25), transparent 8%),
-    linear-gradient(160deg, color-mix(in srgb, var(--book) 80%, #fff) 0%, var(--book) 45%, color-mix(in srgb, var(--book) 70%, #000) 100%);
+    var(--book);
+}
+/* Cover shading in printed dots: light dots top-left, shadow dots bottom-right */
+.book3d-front::before,
+.book3d-front::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  mask: var(--dither-50) 0 0 / calc(var(--dot) * 4) calc(var(--dot) * 4);
+}
+.book3d-front::before {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.4), transparent 45%);
+}
+.book3d-front::after {
+  background: linear-gradient(160deg, transparent 50%, rgba(0, 0, 0, 0.55));
 }
 .book3d-spine {
   top: 0;
@@ -288,7 +335,15 @@ dd {
   width: var(--d);
   left: calc(50% - var(--d) / 2);
   transform: rotateY(-90deg) translateZ(calc(var(--w) / 2));
-  background: color-mix(in srgb, var(--book) 70%, #000);
+  background: color-mix(in srgb, var(--book) 80%, #000);
+}
+/* The spine faces away from the light: shadow in printed dots */
+.book3d-spine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  mask: var(--dither-50) 0 0 / calc(var(--dot) * 4) calc(var(--dot) * 4);
 }
 .book3d-pages {
   top: 3px;
