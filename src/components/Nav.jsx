@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { motion, useScroll, useSpring } from 'motion/react';
 import ThemeToggle from './ThemeToggle';
+import SecretsChip from './SecretsChip';
 import { SearchIcon } from './icons';
 
 const links = [
@@ -72,6 +73,7 @@ export default function Nav() {
                 </ul>
 
                 <div className="flex items-center gap-2">
+                    <SecretsChip />
                     <button
                         type="button"
                         onClick={() => window.dispatchEvent(new Event('open-command-palette'))}

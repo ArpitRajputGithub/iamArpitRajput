@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { email, pages, socials } from '@/lib/site';
 import Reveal from './Reveal';
+import OnCall from './OnCall';
 import { Eyebrow } from './ui';
 import { MailIcon, socialIcons } from './icons';
 
@@ -57,12 +58,10 @@ export default function Footer() {
                 </blockquote>
             </Reveal>
 
-            {/* Editor-style status bar */}
+            {/* Editor-style status bar; its status is also the start button of the on-call game */}
             <div className="-mx-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-line bg-card px-6 py-2 font-mono text-[11px] text-muted">
                 <span className="flex items-center gap-4">
-                    <span className="flex items-center gap-1.5">
-                        <span className="size-1.5 rounded-full bg-ok" /> all systems operational
-                    </span>
+                    <OnCall />
                     <span className="hidden sm:inline">⎇ main</span>
                 </span>
                 <span>© {new Date().getFullYear()} arpit rajput</span>

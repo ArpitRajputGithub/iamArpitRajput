@@ -1,5 +1,6 @@
 import Reveal from '../Reveal';
 import { Section } from '../ui';
+import StackBuilder from './StackBuilder';
 
 // Same 33 skills as before, grouped so a recruiter can scan them in one pass.
 const skillGroups = [
@@ -14,7 +15,8 @@ const skillGroups = [
 
 const total = skillGroups.reduce((n, [, skills]) => n + skills.length, 0);
 
-// Skills as a dependency tree, the way `npm ls` prints packages
+// Skills as a dependency tree, the way `npm ls` prints packages. The tree is also a small game:
+// click packages to "install" them and the stack answers with one of Arpit's one-liners (StackBuilder).
 export default function Skills() {
     return (
         <Section id="skills" index={2} name="skills" meta={`${total} packages`} title="Skills">
@@ -23,27 +25,7 @@ export default function Skills() {
                     <span className="text-signal">$</span> npm ls --depth=1
                 </p>
                 <p className="mt-3">arpit@{new Date().getFullYear()}</p>
-                <div className="mt-1 grid gap-x-10 sm:grid-cols-2">
-                    {skillGroups.map(([group, skills], g) => (
-                        <Reveal key={group} index={g} className="mt-2">
-                            <p>
-                                <span className="whitespace-pre text-line-strong">{g === skillGroups.length - 1 ? '└─ ' : '├─ '}</span>
-                                {group.toLowerCase()}
-                            </p>
-                            <ul>
-                                {skills.map((skill, i) => (
-                                    <li key={skill} className="group/dep text-muted">
-                                        <span className="whitespace-pre text-line-strong">
-                                            {g === skillGroups.length - 1 ? '   ' : '│  '}
-                                            {i === skills.length - 1 ? '└─ ' : '├─ '}
-                                        </span>
-                                        <span className="transition-colors duration-150 group-hover/dep:text-signal">{skill.toLowerCase()}</span>
-                                    </li>
-                                ))}
-                            </ul>
-                        </Reveal>
-                    ))}
-                </div>
+                <StackBuilder groups={skillGroups} />
             </Reveal>
         </Section>
     );

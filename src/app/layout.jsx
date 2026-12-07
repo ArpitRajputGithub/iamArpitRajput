@@ -1,15 +1,10 @@
 import './globals.css';
 import { ViewTransition } from 'react';
-import { JetBrains_Mono } from 'next/font/google';
 import Nav from '@/components/Nav';
 import Footer from '@/components/Footer';
 import MotionProvider from '@/components/MotionProvider';
 import CommandPalette from '@/components/CommandPalette';
 import SpotlightTracker from '@/components/fx/SpotlightTracker';
-
-// Mono font for system labels, downloaded at build time and served from this site (no request to Google from visitors).
-// Headings and body stay in Cabinet Grotesk, the site's original font (see globals.css).
-const mono = JetBrains_Mono({ weight: ['400', '500'], subsets: ['latin'], variable: '--font-jetbrains' });
 
 export const metadata = {
     metadataBase: new URL('https://iamarpitrajput.dev'),
@@ -50,7 +45,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
     return (
-        <html lang="en" className={mono.variable} suppressHydrationWarning>
+        <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
             <head>
                 <script
                     dangerouslySetInnerHTML={{

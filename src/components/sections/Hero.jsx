@@ -2,6 +2,7 @@ import { email, socials } from '@/lib/site';
 import Reveal from '../Reveal';
 import { ButtonLink } from '../ui';
 import ScanPhoto from '../fx/ScanPhoto';
+import CatchMe from '../fx/CatchMe';
 import PageTrace from '../fx/PageTrace';
 import Scramble from '../fx/Scramble';
 import { ArrowRightIcon, DownloadIcon, MailIcon, socialIcons } from '../icons';
@@ -13,7 +14,9 @@ export default function Hero() {
     return (
         <section id="home" className="pt-14 pb-16 sm:pt-20 sm:pb-20">
             <Reveal onLoad className="flex items-center gap-5">
-                <ScanPhoto src="/me.jpg" alt="Arpit Rajput" size={84} />
+                <CatchMe>
+                    <ScanPhoto src="/me.jpg" alt="Arpit Rajput" size={84} />
+                </CatchMe>
                 <div className="font-mono text-xs">
                     <p className="text-fg">
                         <Scramble text="software engineer @vaatun" />
