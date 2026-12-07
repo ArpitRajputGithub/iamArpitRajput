@@ -8,7 +8,7 @@ import SpanHeader from '../SpanHeader';
 import { ButtonLink } from '../ui';
 import { DownloadIcon } from '../icons';
 
-const field = 'w-full bg-transparent text-fg placeholder:text-muted/60 outline-none focus-visible:outline-none';
+const field = 'w-full bg-transparent text-fg placeholder:text-muted/60'; // keeps the site-wide focus ring for keyboard users
 
 // Contact as an API request composer. "Send" opens the visitor's mail app with the message filled in,
 // so it works without a server and nothing is stored anywhere.

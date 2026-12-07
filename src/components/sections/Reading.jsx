@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
 import { books } from '@/lib/site';
+import { unlock } from '@/lib/secrets';
 import { Eyebrow } from '../ui';
 
 const spring = { type: 'spring', stiffness: 260, damping: 30 };
@@ -55,6 +56,15 @@ function Book({ book }) {
 
 export default function Reading() {
     const [current, setCurrent] = useState(Math.max(0, books.findIndex((b) => b.current)));
+    const [seen, setSeen] = useState(() => [current]);
+
+    // Bookworm secret: every book has been pulled off the shelf at least once
+    const pick = (i) => {
+        const nextSeen = seen.includes(i) ? seen : [...seen, i];
+        setCurrent(i);
+        setSeen(nextSeen);
+        if (nextSeen.length === books.length) unlock('bookworm');
+    };
     const book = books[current];
 
     return (
@@ -63,7 +73,7 @@ export default function Reading() {
                 <ul aria-label="Bookshelf" className="flex h-[212px] items-end gap-1.5 border-b-2 border-line-strong px-1">
                     {books.map((b, i) => (
                         <li key={b.title} className="flex items-end">
-                            {i === current ? <Book book={b} /> : <Spine book={b} index={i} onPick={() => setCurrent(i)} />}
+                            {i === current ? <Book book={b} /> : <Spine book={b} index={i} onPick={() => pick(i)} />}
                         </li>
                     ))}
                 </ul>
