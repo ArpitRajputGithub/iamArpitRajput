@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { email, pages, socials } from '@/lib/site';
 import { SECRETS, getFound, onUnlock, unlock } from '@/lib/secrets';
@@ -12,14 +13,20 @@ const WELCOME = [{ kind: 'out', text: 'arpit-sh 1.0 · type `help` to see what t
 
 const downloadResume = () => Object.assign(document.createElement('a'), { href: '/downloads/resume.pdf', download: '' }).click();
 
-// ⌘K / Ctrl+K anywhere (or the search button in the nav) opens a quick-jump menu.
-// Typing ">" turns the same box into a small terminal (one of the site's hidden secrets).
-// Built on the native <dialog>: focus trapping, Esc to close and the backdrop come from the browser.
+// The site search: a tab docked to the bottom edge of the screen. Clicking it, `/` or ⌘K / Ctrl+K widens the tab into
+// the search field and raises the results above it (the motion is CSS: .notch in globals.css). Esc, tabbing out or
+// clicking the dimmed page closes it. Typing ">" turns the same box into a small terminal (one of the site's secrets).
 export default function CommandPalette() {
-    const dialogRef = useRef(null);
+    const notchRef = useRef(null);
+    const rowRef = useRef(null);
+    const tabRef = useRef(null);
+    const inputRef = useRef(null);
+    const isOpen = useRef(false); // read by the global key handler and blur, which outlive a render
     const listRef = useRef(null);
     const outputRef = useRef(null);
     const router = useRouter();
+    const [open, setOpen] = useState(false);
+    const [entering, setEntering] = useState(false); // just opened: the rows rise in one by one
     const [query, setQuery] = useState('');
     const [active, setActive] = useState(0);
     const [toast, setToast] = useState('');
@@ -56,7 +63,7 @@ export default function CommandPalette() {
     const q = plain(query.trim());
     const results = isTerminal ? [] : commands.filter((c) => plain(`${c.group} ${c.label} ${c.hint} ${c.keywords ?? ''}`).includes(q));
 
-    // Terminal commands. Each returns lines to print; `then` runs after the palette closes (for navigation).
+    // Terminal commands. Each returns lines to print; `then` runs after the search closes (for navigation).
     const terminal = {
         help: () => ({
             out: [
@@ -120,41 +127,69 @@ export default function CommandPalette() {
         if (result.clear) setLines([]);
         else setLines((l) => [...l, { kind: 'cmd', text: input }, ...(result.out ?? []).map((text) => ({ kind: 'out', text }))]);
         setQuery('>');
-        if (result.close) close();
+        if (result.close) close(!result.then); // focus goes back to the tab unless the command goes somewhere
         result.then?.();
     };
 
-    const open = () => {
-        setQuery('');
-        setActive(0);
-        dialogRef.current?.showModal();
+    const openSearch = () => {
+        if (isOpen.current) return inputRef.current?.focus();
+        isOpen.current = true;
+        flushSync(() => {
+            setQuery('');
+            setActive(0);
+            setOpen(true);
+            setEntering(true);
+        });
+        inputRef.current?.focus(); // still inside the click, so phones raise the keyboard
     };
-    const close = () => dialogRef.current?.close();
+    const close = (returnFocus = true) => {
+        if (!isOpen.current) return;
+        isOpen.current = false;
+        flushSync(() => {
+            setOpen(false);
+            setEntering(false);
+        });
+        if (returnFocus) tabRef.current?.focus();
+    };
+    // Jumps and page links move the reader on; for everything else focus goes back to the tab
     const run = (command) => {
-        close();
-        command?.run();
+        close(!['Jump to', 'Pages'].includes(command.group));
+        command.run();
     };
 
     useEffect(() => {
         const onKey = (e) => {
             if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
                 e.preventDefault();
-                dialogRef.current?.open ? close() : open();
+                isOpen.current ? close() : openSearch();
+            } else if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey && !e.target.closest?.('input, textarea, select, [contenteditable]')) {
+                e.preventDefault();
+                openSearch();
             }
         };
         window.addEventListener('keydown', onKey);
-        window.addEventListener('open-command-palette', open);
-        return () => {
-            window.removeEventListener('keydown', onKey);
-            window.removeEventListener('open-command-palette', open);
-        };
+        return () => window.removeEventListener('keydown', onKey);
     }, []);
 
-    // Secrets found while the palette is open would toast behind its backdrop, so print them here instead
+    // The closed tab's width, so its width can animate to the open one (CSS can't animate from "auto")
+    useEffect(() => {
+        const fit = () => notchRef.current.style.setProperty('--closed', `${rowRef.current.offsetWidth}px`);
+        const observer = new ResizeObserver(fit); // reports once right away, and again when the font arrives
+        observer.observe(rowRef.current);
+        return () => observer.disconnect();
+    }, []);
+
+    useEffect(() => {
+        if (!entering) return;
+        const id = setTimeout(() => setEntering(false), 800); // the last staggered row lands at ~790ms
+        return () => clearTimeout(id);
+    }, [entering]);
+
+    // Secrets found while the search is open would toast over its results (SecretsChip holds back), so print them here
     useEffect(
         () =>
             onUnlock((id, count) => {
-                if (!dialogRef.current?.open) return;
+                if (!isOpen.current) return;
                 const secret = SECRETS.find((s) => s.id === id);
                 setLines((l) => [...l, { kind: 'out', text: `🥚 secret found: ${secret.label} (${count}/${SECRETS.length})` }]);
             }),
@@ -183,6 +218,7 @@ export default function CommandPalette() {
             }
             return;
         }
+        if (!results.length) return;
         if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
             e.preventDefault();
             const step = e.key === 'ArrowDown' ? 1 : -1;
@@ -195,49 +231,32 @@ export default function CommandPalette() {
 
     let lastGroup = null;
     return (
-        <>
-            <dialog
-                ref={dialogRef}
-                aria-label={isTerminal ? 'Terminal' : 'Command menu'}
-                className="palette"
-                onClick={(e) => e.target === dialogRef.current && close()} // click on the backdrop
-            >
-                <div className="flex items-center gap-3 border-b border-line px-4">
-                    {isTerminal ? (
-                        <span aria-hidden="true" className="shrink-0 font-mono text-sm text-signal">
-                            $
-                        </span>
-                    ) : (
-                        <SearchIcon size={16} className="shrink-0 text-muted" />
-                    )}
-                    <input
-                        autoFocus
-                        value={query}
-                        onChange={(e) => {
-                            setQuery(e.target.value);
-                            setActive(0);
-                            if (e.target.value.startsWith('>')) unlock('terminal'); // finding the terminal is a secret in itself
-                        }}
-                        onKeyDown={onKeyDown}
-                        placeholder="Jump to a section, page or action…"
-                        role="combobox"
-                        aria-expanded="true"
-                        aria-controls={isTerminal ? 'palette-terminal' : 'palette-results'}
-                        aria-activedescendant={!isTerminal && results[active] ? `palette-${active}` : undefined}
-                        spellCheck={false}
-                        autoCapitalize="off"
-                        className={`h-13 w-full bg-transparent text-base outline-none placeholder:text-muted focus-visible:outline-none ${isTerminal ? 'font-mono text-sm' : ''}`}
-                    />
-                    <kbd className="kbd">esc</kbd>
-                </div>
+        // Focus leaving the search (Tab, or a click on the dimmed page) closes it. The tab button's own blur doesn't
+        // count: it fires when the button turns inert on opening. Esc closes from anywhere inside (the field or the
+        // terminal output); the on-call drill sees it was handled and keeps running.
+        // A press anywhere else inside (rows, icon, padding, key hints) keeps focus in the field, which also keeps
+        // Safari, where buttons don't take focus on click, from reading the press as focus leaving.
+        <div
+            data-js-only
+            onBlur={(e) => e.target !== tabRef.current && !e.currentTarget.contains(e.relatedTarget) && close(false)}
+            onKeyDown={(e) => {
+                if (e.key !== 'Escape' || !isOpen.current) return;
+                e.preventDefault();
+                close();
+            }}
+            onMouseDown={(e) => !e.target.closest('input, #palette-terminal') && e.preventDefault()}
+        >
+            <div aria-hidden="true" data-open={open || undefined} className="notch-backdrop" onClick={() => close(false)} />
 
+            <div data-open={open || undefined} data-entering={entering || undefined} className="notch-panel">
                 {isTerminal ? (
                     <div
                         ref={outputRef}
                         id="palette-terminal"
                         role="log"
                         aria-live="polite"
-                        className="h-[min(50vh,320px)] overflow-y-auto px-4 py-3 font-mono text-xs leading-relaxed whitespace-pre-wrap"
+                        tabIndex={-1} // clicking the output (to select text) keeps the search open
+                        className="h-[min(50vh,320px)] overflow-y-auto px-4 py-3 font-mono text-xs leading-relaxed whitespace-pre-wrap outline-none"
                     >
                         {lines.map((line, i) =>
                             line.kind === 'cmd' ? (
@@ -254,7 +273,14 @@ export default function CommandPalette() {
                         )}
                     </div>
                 ) : (
-                    <ul ref={listRef} id="palette-results" role="listbox" className="max-h-[min(60vh,420px)] overflow-y-auto p-2">
+                    <ul
+                        ref={listRef}
+                        id="palette-results"
+                        role="listbox"
+                        aria-label="Results"
+                        tabIndex={-1} // a scrollable list is a Tab stop in Chrome; arrows move through it instead
+                        className="min-h-0 flex-1 overflow-y-auto p-2"
+                    >
                         {results.length === 0 && (
                             <li className="px-3 py-6 text-center text-sm text-muted">
                                 No results for “{query}”. Type <kbd className="kbd">&gt;</kbd> to open the terminal.
@@ -263,7 +289,7 @@ export default function CommandPalette() {
                         {results.map((c, i) => {
                             const heading = c.group !== lastGroup ? (lastGroup = c.group) : null;
                             return (
-                                <li key={`${c.group}-${c.label}`} role="none">
+                                <li key={`${c.group}-${c.label}`} role="none" style={{ '--i': Math.min(i, 14) }}>
                                     {heading && (
                                         <p className="px-3 pt-3 pb-1 font-mono text-[11px] uppercase tracking-[0.08em] text-muted">{heading}</p>
                                     )}
@@ -274,10 +300,10 @@ export default function CommandPalette() {
                                         aria-selected={i === active}
                                         onMouseMove={() => setActive(i)}
                                         onClick={() => run(c)}
-                                        className="flex w-full items-center justify-between gap-4 rounded-lg px-3 py-2.5 text-left text-sm aria-selected:bg-surface"
+                                        className="group flex w-full items-center justify-between gap-4 rounded-lg px-3 py-2 text-left text-sm aria-selected:bg-fg/7 pointer-coarse:min-h-11"
                                     >
                                         <span>{c.label}</span>
-                                        <span className="truncate font-mono text-xs text-muted">{c.hint}</span>
+                                        <span className="truncate font-mono text-xs text-muted group-aria-selected:text-signal">{c.hint}</span>
                                     </button>
                                 </li>
                             );
@@ -285,7 +311,7 @@ export default function CommandPalette() {
                     </ul>
                 )}
 
-                <div className="flex gap-4 border-t border-line px-4 py-2.5 font-mono text-[11px] text-muted">
+                <div className="flex gap-4 border-t border-line px-4 py-2.5 font-mono text-[11px] text-muted pointer-coarse:hidden">
                     {isTerminal ? (
                         <>
                             <span>
@@ -309,12 +335,66 @@ export default function CommandPalette() {
                         </>
                     )}
                 </div>
-            </dialog>
+            </div>
+
+            <div ref={notchRef} data-open={open || undefined} className="notch">
+                <div ref={rowRef} inert={open} className="notch-row">
+                    <button
+                        ref={tabRef}
+                        type="button"
+                        onClick={openSearch}
+                        aria-label="Search the site"
+                        aria-keyshortcuts="/"
+                        className="flex h-7 items-center gap-2 rounded-lg pr-1 pl-2 font-mono text-xs transition duration-150 ease-smooth hover:bg-white/12 active:scale-95 pointer-coarse:h-10 pointer-coarse:px-3"
+                    >
+                        <SearchIcon size={14} className="text-signal" />
+                        search
+                        <kbd className="kbd">/</kbd>
+                    </button>
+                </div>
+                <div inert={!open} className="notch-field">
+                    {isTerminal ? (
+                        <span aria-hidden="true" className="shrink-0 font-mono text-sm text-signal">
+                            $
+                        </span>
+                    ) : (
+                        <SearchIcon size={14} className="shrink-0 text-signal" />
+                    )}
+                    <input
+                        ref={inputRef}
+                        value={query}
+                        onChange={(e) => {
+                            setQuery(e.target.value);
+                            setActive(0);
+                            if (e.target.value.startsWith('>')) unlock('terminal'); // finding the terminal is a secret in itself
+                        }}
+                        onKeyDown={onKeyDown}
+                        placeholder="Search the site…"
+                        aria-label={isTerminal ? 'Terminal' : 'Search the site'}
+                        role="combobox"
+                        aria-expanded={open}
+                        aria-controls={isTerminal ? 'palette-terminal' : 'palette-results'}
+                        aria-activedescendant={!isTerminal && results[active] ? `palette-${active}` : undefined}
+                        autoComplete="off"
+                        spellCheck={false}
+                        autoCapitalize="off"
+                        className={`h-7 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-white/50 focus-visible:outline-none pointer-coarse:h-10 pointer-coarse:text-base ${isTerminal ? 'font-mono' : ''}`}
+                    />
+                    <button
+                        type="button"
+                        onClick={() => close()}
+                        aria-label="Close search"
+                        className="flex rounded-lg p-1 transition duration-150 ease-smooth hover:bg-white/12"
+                    >
+                        <kbd className="kbd">esc</kbd>
+                    </button>
+                </div>
+            </div>
 
             {/* Small confirmation, e.g. after copying the email */}
             <p role="status" className={`toast ${toast ? 'toast-show' : ''}`}>
                 {toast}
             </p>
-        </>
+        </div>
     );
 }

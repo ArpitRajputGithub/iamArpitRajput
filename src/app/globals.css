@@ -115,6 +115,7 @@
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 6rem;
+  scroll-padding-bottom: 4rem; /* the search tab */
 }
 
 body {
@@ -124,6 +125,7 @@ body {
   color: var(--foreground);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+  padding-bottom: 56px; /* lets the footer scroll clear of the search tab */
 }
 
 /* No lone word on the last line of a heading or paragraph */
@@ -372,19 +374,196 @@ dd {
   background: #ebe5d9;
 }
 
-/* ---------- Command palette (components/CommandPalette.jsx) ---------- */
-.palette {
-  margin: 12vh auto auto;
-  width: min(560px, calc(100vw - 32px));
+/* ---------- Search tab (components/CommandPalette.jsx) ---------- */
+/* A dark tab docked to the bottom edge of the screen. Opening it widens the tab into the search field (the width
+   runs from the measured closed width, --closed, to the open width) and raises the results panel above it. */
+.notch {
+  --notch-fill: var(--foreground);
+  --signal: #ff6420; /* the bright ember, since the tab is dark in both themes */
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  z-index: 52; /* over the on-call alerts (50), under the toasts (60) */
+  display: flex;
+  align-items: center;
+  width: calc(var(--closed) + 16px); /* plain auto until the tab is measured */
+  height: 40px;
+  padding: 0 8px;
+  border-radius: 14px 14px 0 0;
+  background: var(--notch-fill);
+  color: #f4f2ec;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  transition: width 440ms var(--ease);
+}
+.notch[data-open] {
+  width: min(440px, calc(100vw - 32px));
+}
+[data-theme='dark'] .notch {
+  --notch-fill: #2a2522;
+}
+/* Concave corners where the tab meets the screen edge, so it reads as part of the edge */
+.notch::before,
+.notch::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  width: 12px;
+  height: 12px;
+  pointer-events: none;
+}
+.notch::before {
+  right: 100%;
+  background: radial-gradient(circle at 0 0, transparent 11.5px, var(--notch-fill) 12px);
+}
+.notch::after {
+  left: 100%;
+  background: radial-gradient(circle at 100% 0, transparent 11.5px, var(--notch-fill) 12px);
+}
+.notch :focus-visible {
+  outline-color: #f4f2ec;
+}
+/* The tab's two faces: the closed row and the open field. The face not in use (inert) steps out of the flow and
+   blurs away while the other blurs in, so the tab's width alone decides its size. */
+.notch-row,
+.notch-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+  transition:
+    opacity 360ms var(--ease) 60ms,
+    filter 360ms var(--ease) 60ms,
+    transform 360ms var(--ease) 60ms;
+}
+.notch-field {
+  width: 100%;
+  min-width: 0;
+  padding-left: 6px;
+}
+.notch-row[inert],
+.notch-field[inert] {
+  position: absolute;
+  top: 0;
+  left: 8px;
+  opacity: 0;
+  filter: blur(8px);
+  transform: scale(0.96);
+  visibility: hidden;
+  transition:
+    opacity 180ms ease-out,
+    filter 180ms ease-out,
+    transform 180ms ease-out,
+    visibility 0s 180ms;
+}
+.notch-field[inert] {
+  right: 8px;
+  width: auto;
+}
+.notch .kbd {
+  border-color: rgb(255 255 255 / 0.24);
+  color: rgb(255 255 255 / 0.72);
+}
+
+/* Results, rising out of the tab. Shown and hidden with display, which fades because of allow-discrete
+   and @starting-style (browsers without them simply show and hide it). */
+.notch-panel {
+  position: fixed;
+  left: 50%;
+  bottom: 52px;
+  z-index: 52;
+  display: flex;
+  flex-direction: column;
+  width: min(440px, calc(100vw - 32px));
+  max-height: min(420px, calc(100dvh - 120px));
+  overflow: hidden;
   border: 1px solid var(--border-strong);
   border-radius: 14px;
   background: var(--card-bg);
   color: var(--foreground);
-  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.5);
+  transform-origin: 50% 100%;
+  opacity: 0;
+  filter: blur(10px);
+  transform: translateX(-50%) translateY(14px) scale(0.95);
+  transition:
+    opacity 200ms ease-out,
+    filter 200ms ease-out,
+    transform 200ms ease-out,
+    display 200ms allow-discrete;
 }
-.palette::backdrop {
-  background: rgba(0, 0, 0, 0.45);
+.notch-panel:not([data-open]),
+.notch-backdrop:not([data-open]) {
+  display: none;
+}
+.notch-panel[data-open] {
+  opacity: 1;
+  filter: none;
+  transform: translateX(-50%);
+  transition-duration: 320ms, 420ms, 460ms, 0s;
+  transition-timing-function: ease-out, var(--ease), var(--ease);
+}
+@starting-style {
+  .notch-panel[data-open] {
+    opacity: 0;
+    filter: blur(10px);
+    transform: translateX(-50%) translateY(14px) scale(0.95);
+  }
+}
+/* Right after opening, the rows rise in one after another (not again while typing) */
+@keyframes notch-row-in {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(8px);
+  }
+}
+.notch-panel[data-entering] li {
+  animation: notch-row-in 420ms var(--ease) calc(60ms + var(--i, 0) * 22ms) backwards;
+}
+.notch-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 51;
+  background: rgb(0 0 0 / 0.2);
   backdrop-filter: blur(3px);
+  opacity: 0;
+  transition:
+    opacity 220ms ease-out,
+    display 220ms allow-discrete;
+}
+.notch-backdrop[data-open] {
+  opacity: 1;
+  transition-duration: 360ms, 0s;
+}
+@starting-style {
+  .notch-backdrop[data-open] {
+    opacity: 0;
+  }
+}
+/* Fingers get a taller tab, and no "/" key hint */
+@media (pointer: coarse) {
+  .notch {
+    height: 48px;
+  }
+  .notch-row .kbd {
+    display: none;
+  }
+  .notch-panel {
+    bottom: 60px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .notch,
+  .notch-row,
+  .notch-field,
+  .notch-panel,
+  .notch-backdrop {
+    transition: none !important;
+  }
+  .notch-panel[data-entering] li {
+    animation: none;
+  }
 }
 .kbd {
   display: inline-grid;
@@ -401,7 +580,7 @@ dd {
 .toast {
   position: fixed;
   left: 50%;
-  bottom: 24px;
+  bottom: 64px; /* above the search tab */
   z-index: 60;
   padding: 8px 14px;
   border: 1px solid var(--border-strong);
@@ -450,7 +629,7 @@ dd {
 .secret-toast {
   position: fixed;
   left: 50%;
-  bottom: 24px;
+  bottom: 64px; /* above the search tab */
   z-index: 60;
   width: max-content; /* centred with left:50%, it would otherwise shrink to half the screen on phones */
   max-width: calc(100vw - 32px);

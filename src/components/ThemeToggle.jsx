@@ -11,7 +11,7 @@ const apply = (dark) => {
 
 // Switches light/dark. The new theme spreads out as a circle from (x, y) using the View Transitions API;
 // browsers without it, and visitors who ask for reduced motion, get an instant switch.
-// Also used by the command palette.
+// Also used by the site search.
 export async function toggleTheme(x = innerWidth / 2, y = innerHeight / 2) {
     const dark = document.documentElement.dataset.theme !== 'dark';
     if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {

@@ -68,8 +68,9 @@ export default function OnCall() {
     }, []);
 
     // Start from the status button or the terminal's `oncall` command; Esc stops a running drill
+    // (unless something else already used that Esc, like closing the search)
     useEffect(() => {
-        const onKey = (e) => e.key === 'Escape' && stop();
+        const onKey = (e) => e.key === 'Escape' && !e.defaultPrevented && stop();
         window.addEventListener('oncall:start', start);
         if (phase === 'running') window.addEventListener('keydown', onKey);
         return () => {

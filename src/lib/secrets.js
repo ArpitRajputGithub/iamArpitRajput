@@ -9,7 +9,7 @@ import { readJSON, writeJSON } from './storage';
 export const SECRETS = [
     { id: 'caught', label: 'Caught me', hint: 'The photo up top is quicker than it looks.' },
     { id: 'stack', label: 'Stack whisperer', hint: 'Install the right packages in the skills tree.' },
-    { id: 'terminal', label: 'Root access', hint: 'Type > in the ⌘K menu.' },
+    { id: 'terminal', label: 'Root access', hint: 'Type > in the search.' },
     { id: 'sudo', label: 'sudo', hint: 'Ask the terminal nicely. Or not nicely.' },
     { id: 'oncall', label: 'On-call hero', hint: 'The status in the footer is clickable.' },
     { id: 'bookworm', label: 'Bookworm', hint: 'Pull every book off the shelf.' },

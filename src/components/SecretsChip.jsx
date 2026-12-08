@@ -20,9 +20,9 @@ export default function SecretsChip() {
     useEffect(
         () =>
             onUnlock((id, count) => {
-                // While a dialog (the ⌘K terminal) is open the toast would sit behind its backdrop; the terminal prints it instead.
+                // While the search is open the toast would cover its results; the search's terminal prints the find instead.
                 // The "found everything" card still shows, since it carries the say-hi link.
-                if (document.querySelector('dialog[open]') && count < total) return;
+                if (document.querySelector('.notch[data-open]') && count < total) return;
                 const secret = SECRETS.find((s) => s.id === id);
                 setToast({ label: secret.label, count, done: count >= total });
             }),

@@ -25,7 +25,7 @@ export const pages = [
         title: 'For Recruiters',
         description: 'Quick overview: availability, skills, and hiring info',
         badge: 'Hiring',
-        keywords: 'hire job cv', // extra words the ⌘K search matches
+        keywords: 'hire job cv', // extra words the site search matches
         href: '/recruiters',
     },
     {
