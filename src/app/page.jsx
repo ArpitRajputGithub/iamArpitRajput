@@ -8,13 +8,15 @@ import Community from '@/components/sections/Community';
 import ExploreMore from '@/components/sections/ExploreMore';
 import Contact from '@/components/sections/Contact';
 import { Section } from '@/components/ui';
-import { books } from '@/lib/site';
+import { books, socials } from '@/lib/site';
+import { getContributions } from '@/lib/github';
 
-export default function Home() {
+export default async function Home() {
+    const year = await getContributions(socials.find((s) => s.icon === 'github').href.split('/').pop());
     return (
         <>
             <Hero />
-            <Statement />
+            <Statement year={year} />
             <Projects />
             <Skills />
             <Experience />

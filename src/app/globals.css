@@ -45,31 +45,39 @@
   src: url('/fonts/CabinetGrotesk-Extrabold.woff') format('woff');
 }
 
-/* ---------- Design tokens (light) ---------- */
+/* ---------- Design tokens ----------
+   "Forge": ember on warm limestone (light) and on obsidian (dark), after Caldera's forge-fire palette.
+   The dots print in two inks: --signal (ember) plus --ink-deep (violet on paper, sulfur on obsidian).
+   Every text colour here is at least 4.5:1 on --background, --background-secondary and --card-bg. */
 :root {
-  --background: #f2f2f2;
-  --background-secondary: #eae4d5;
-  --foreground: #000000;
-  --foreground-secondary: #555555;
-  --accent: #b6b09f; /* lines, fills and highlights only: too light for text */
+  --background: #f7f6f2; /* limestone */
+  --background-secondary: #ebe9e3;
+  --foreground: #0b0a0b;
+  --foreground-secondary: #5d5a55;
+  --accent: #f5f28e; /* sulfur: text selection only */
   --card-bg: #ffffff;
-  --border: rgba(0, 0, 0, 0.1);
-  --border-strong: rgba(0, 0, 0, 0.3);
-  --signal: #a35d00; /* amber, like spans in tracing tools: live data, active states. Darker on light for contrast. */
+  --border: rgba(11, 10, 11, 0.1);
+  --border-strong: rgba(11, 10, 11, 0.26);
+  --signal: #b83a00; /* ember, darkened on paper so small text passes */
+  --ink-deep: #524ae9; /* violet: the second ink in the dots */
   --ok: #1f7a4a; /* green for 'healthy / running' status dots only */
+  --danger: #be123c; /* rose for the on-call drill, kept apart from ember; 4.8:1 on its own tint */
+  color-scheme: light;
 }
 
-/* ---------- Design tokens (dark) ---------- */
 [data-theme='dark'] {
-  --background: #000000;
-  --background-secondary: #141414;
-  --foreground: #f2f2f2;
-  --foreground-secondary: #a0a0a0;
-  --card-bg: #0d0d0d;
-  --border: rgba(255, 255, 255, 0.1);
-  --border-strong: rgba(255, 255, 255, 0.28);
-  --signal: #f2a93b;
+  --background: #0a0908; /* obsidian */
+  --background-secondary: #151312;
+  --foreground: #f4f2ec;
+  --foreground-secondary: #a39f98;
+  --card-bg: #110f0e;
+  --border: rgba(255, 255, 255, 0.07);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --signal: #ff6420; /* ember */
+  --ink-deep: #f5f28e; /* sulfur: the brightest dots glow like embers */
   --ok: #5fcf8a;
+  --danger: #f43f5e;
+  color-scheme: dark; /* native scrollbars and form controls follow the theme */
 }
 
 /* Expose tokens as Tailwind classes: bg-bg, bg-surface, bg-card, text-fg, text-muted, border-line, … */
@@ -84,6 +92,8 @@
   --color-line-strong: var(--border-strong);
   --color-signal: var(--signal);
   --color-ok: var(--ok);
+  --color-danger: var(--danger);
+  --color-ink-deep: var(--ink-deep);
   --font-sans: 'Cabinet Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; /* system labels, tags, dates */
 }
@@ -105,15 +115,57 @@
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 6rem;
+  scroll-padding-bottom: 4rem; /* the search tab */
 }
 
 body {
-  overflow-x: clip; /* full-bleed blueprint lines are 100vw wide; never let them cause sideways scrolling */
   font-family: var(--font-sans);
   background: var(--background);
   color: var(--foreground);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+  padding-bottom: 56px; /* lets the footer scroll clear of the search tab */
+}
+
+/* No lone word on the last line of a heading or paragraph */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+p,
+li,
+dd {
+  text-wrap: pretty;
+}
+
+/* Reveal with onLoad (components/Reveal.jsx): runs from the first paint, before JavaScript loads */
+@keyframes reveal-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+.reveal-load {
+  animation: reveal-in var(--duration-slow) var(--ease) both;
+  animation-delay: calc(var(--i, 0) * var(--stagger));
+}
+
+/* Keyboard users can jump past the nav (components in layout.jsx) */
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 70;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--foreground);
+  color: var(--background);
+  font-size: 14px;
+  transform: translateY(-200%);
+}
+.skip-link:focus-visible {
+  transform: none;
 }
 
 ::selection {
@@ -129,6 +181,39 @@ body {
     outline-offset: 3px;
     border-radius: 4px;
   }
+}
+
+/* ---------- Frame (components/Rule.jsx) ----------
+   A dashed line along the top of its section. From 50rem up, where there is room beside the 48rem column,
+   it spans the whole screen: solid between the walls, then fading out over up to 12rem past each one, and
+   always gone 1rem before the screen edge (room for a scrollbar), so it never stops hard at the edge.
+   The layout's overflow-x-clip wrapper keeps the extra width from ever scrolling sideways. */
+.rule {
+  position: absolute;
+  inset: 0 0 auto;
+  border-top: 1px dashed var(--border-strong);
+  pointer-events: none;
+}
+@media (min-width: 50rem) {
+  .rule {
+    right: auto;
+    left: 50%;
+    width: 100vw;
+    translate: -50%;
+    mask-image: linear-gradient(
+      90deg,
+      transparent max(1rem, calc(50% - 36rem)),
+      #000 calc(50% - 24rem),
+      #000 calc(50% + 24rem),
+      transparent min(calc(100% - 1rem), calc(50% + 36rem))
+    );
+  }
+}
+
+/* The footer's Explore links repeat a page's own Explore section (components/sections/ExploreMore.jsx,
+   on the home page), so where that section is shown they're left out */
+main:has(#explore) ~ footer .footer-explore {
+  display: none;
 }
 
 /* ---------- Effects ---------- */
@@ -162,6 +247,10 @@ body {
   .marquee-track {
     animation: none;
   }
+  /* Entrances and toasts fade in place instead of sliding */
+  .reveal-load {
+    animation-name: fade-in;
+  }
   *,
   *::before,
   *::after {
@@ -169,8 +258,47 @@ body {
   }
 }
 
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------- Dither: the site's printed-dot texture ----------
+   A 4×4 Bayer dot pattern (the same one lib/dither.js and the WebGL cluster use) as a mask, so the element's own
+   background colour is the ink. 3px dots; 25 / 50 / 75% of the dots inked. */
+:root {
+  --dot: 3px;
+  --dither-25: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='1' height='1'/%3E%3Crect x='2' y='0' width='1' height='1'/%3E%3Crect x='0' y='2' width='1' height='1'/%3E%3Crect x='2' y='2' width='1' height='1'/%3E%3C/svg%3E");
+  --dither-50: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='1' height='1'/%3E%3Crect x='2' y='0' width='1' height='1'/%3E%3Crect x='1' y='1' width='1' height='1'/%3E%3Crect x='3' y='1' width='1' height='1'/%3E%3Crect x='0' y='2' width='1' height='1'/%3E%3Crect x='2' y='2' width='1' height='1'/%3E%3Crect x='1' y='3' width='1' height='1'/%3E%3Crect x='3' y='3' width='1' height='1'/%3E%3C/svg%3E");
+  --dither-75: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='1' height='1'/%3E%3Crect x='1' y='0' width='1' height='1'/%3E%3Crect x='2' y='0' width='1' height='1'/%3E%3Crect x='3' y='0' width='1' height='1'/%3E%3Crect x='1' y='1' width='1' height='1'/%3E%3Crect x='3' y='1' width='1' height='1'/%3E%3Crect x='0' y='2' width='1' height='1'/%3E%3Crect x='1' y='2' width='1' height='1'/%3E%3Crect x='2' y='2' width='1' height='1'/%3E%3Crect x='3' y='2' width='1' height='1'/%3E%3Crect x='1' y='3' width='1' height='1'/%3E%3Crect x='3' y='3' width='1' height='1'/%3E%3C/svg%3E");
+}
+.dither-25,
+.dither-50,
+.dither-75,
+.spotlight::after,
+.book3d-front::before,
+.book3d-front::after,
+.book3d-spine::after {
+  mask-size: calc(var(--dot) * 4) calc(var(--dot) * 4);
+  mask-repeat: repeat;
+}
+.dither-25 {
+  mask-image: var(--dither-25);
+}
+.dither-50,
+.spotlight::after,
+.book3d-front::before,
+.book3d-front::after,
+.book3d-spine::after {
+  mask-image: var(--dither-50);
+}
+.dither-75 {
+  mask-image: var(--dither-75);
+}
+
 /* Cursor spotlight on cards (pointer position comes from components/fx/SpotlightTracker.jsx):
-   ::after = soft glow inside, ::before = brighter mint rim drawn only on the border (masked to a 1px ring) */
+   ::after = a patch of ember dots around the cursor, ::before = brighter rim drawn only on the border (masked to a 1px ring) */
 .spotlight::before,
 .spotlight::after {
   content: '';
@@ -180,9 +308,13 @@ body {
   opacity: 0;
   transition: opacity var(--duration-base) var(--ease);
 }
+.spotlight {
+  isolation: isolate; /* lets the dots below sit under the card's text */
+}
 .spotlight::after {
   inset: 0;
-  background: radial-gradient(420px circle at var(--x) var(--y), color-mix(in srgb, var(--foreground) 6%, transparent), transparent 45%);
+  z-index: -1;
+  background: radial-gradient(220px circle at var(--x) var(--y), color-mix(in srgb, var(--signal) 32%, transparent), transparent 70%);
 }
 .spotlight::before {
   inset: -1px;
@@ -222,9 +354,25 @@ body {
   inset: 0;
   transform: translateZ(calc(var(--d) / 2));
   border-radius: 2px 5px 5px 2px;
+  isolation: isolate; /* the dotted shading below sits under the title */
   background:
     linear-gradient(90deg, rgba(0, 0, 0, 0.25), transparent 8%),
-    linear-gradient(160deg, color-mix(in srgb, var(--book) 80%, #fff) 0%, var(--book) 45%, color-mix(in srgb, var(--book) 70%, #000) 100%);
+    var(--book);
+}
+/* Cover shading in printed dots: light dots top-left, shadow dots bottom-right */
+.book3d-front::before,
+.book3d-front::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+}
+.book3d-front::before {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.4), transparent 45%);
+}
+.book3d-front::after {
+  background: linear-gradient(160deg, transparent 50%, rgba(0, 0, 0, 0.55));
 }
 .book3d-spine {
   top: 0;
@@ -232,7 +380,14 @@ body {
   width: var(--d);
   left: calc(50% - var(--d) / 2);
   transform: rotateY(-90deg) translateZ(calc(var(--w) / 2));
-  background: color-mix(in srgb, var(--book) 70%, #000);
+  background: color-mix(in srgb, var(--book) 80%, #000);
+}
+/* The spine faces away from the light: shadow in printed dots */
+.book3d-spine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
 }
 .book3d-pages {
   top: 3px;
@@ -251,19 +406,196 @@ body {
   background: #ebe5d9;
 }
 
-/* ---------- Command palette (components/CommandPalette.jsx) ---------- */
-.palette {
-  margin: 12vh auto auto;
-  width: min(560px, calc(100vw - 32px));
+/* ---------- Search tab (components/CommandPalette.jsx) ---------- */
+/* A dark tab docked to the bottom edge of the screen. Opening it widens the tab into the search field (the width
+   runs from the measured closed width, --closed, to the open width) and raises the results panel above it. */
+.notch {
+  --notch-fill: var(--foreground);
+  --signal: #ff6420; /* the bright ember, since the tab is dark in both themes */
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  z-index: 52; /* over the on-call alerts (50), under the toasts (60) */
+  display: flex;
+  align-items: center;
+  width: calc(var(--closed) + 16px); /* plain auto until the tab is measured */
+  height: 40px;
+  padding: 0 8px;
+  border-radius: 14px 14px 0 0;
+  background: var(--notch-fill);
+  color: #f4f2ec;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  transition: width 440ms var(--ease);
+}
+.notch[data-open] {
+  width: min(440px, calc(100vw - 32px));
+}
+[data-theme='dark'] .notch {
+  --notch-fill: #2a2522;
+}
+/* Concave corners where the tab meets the screen edge, so it reads as part of the edge */
+.notch::before,
+.notch::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  width: 12px;
+  height: 12px;
+  pointer-events: none;
+}
+.notch::before {
+  right: 100%;
+  background: radial-gradient(circle at 0 0, transparent 11.5px, var(--notch-fill) 12px);
+}
+.notch::after {
+  left: 100%;
+  background: radial-gradient(circle at 100% 0, transparent 11.5px, var(--notch-fill) 12px);
+}
+.notch :focus-visible {
+  outline-color: #f4f2ec;
+}
+/* The tab's two faces: the closed row and the open field. The face not in use (inert) steps out of the flow and
+   blurs away while the other blurs in, so the tab's width alone decides its size. */
+.notch-row,
+.notch-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+  transition:
+    opacity 360ms var(--ease) 60ms,
+    filter 360ms var(--ease) 60ms,
+    transform 360ms var(--ease) 60ms;
+}
+.notch-field {
+  width: 100%;
+  min-width: 0;
+  padding-left: 6px;
+}
+.notch-row[inert],
+.notch-field[inert] {
+  position: absolute;
+  top: 0;
+  left: 8px;
+  opacity: 0;
+  filter: blur(8px);
+  transform: scale(0.96);
+  visibility: hidden;
+  transition:
+    opacity 180ms ease-out,
+    filter 180ms ease-out,
+    transform 180ms ease-out,
+    visibility 0s 180ms;
+}
+.notch-field[inert] {
+  right: 8px;
+  width: auto;
+}
+.notch .kbd {
+  border-color: rgb(255 255 255 / 0.24);
+  color: rgb(255 255 255 / 0.72);
+}
+
+/* Results, rising out of the tab. Shown and hidden with display, which fades because of allow-discrete
+   and @starting-style (browsers without them simply show and hide it). */
+.notch-panel {
+  position: fixed;
+  left: 50%;
+  bottom: 52px;
+  z-index: 52;
+  display: flex;
+  flex-direction: column;
+  width: min(440px, calc(100vw - 32px));
+  max-height: min(420px, calc(100dvh - 120px));
+  overflow: hidden;
   border: 1px solid var(--border-strong);
   border-radius: 14px;
   background: var(--card-bg);
   color: var(--foreground);
-  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.5);
+  transform-origin: 50% 100%;
+  opacity: 0;
+  filter: blur(10px);
+  transform: translateX(-50%) translateY(14px) scale(0.95);
+  transition:
+    opacity 200ms ease-out,
+    filter 200ms ease-out,
+    transform 200ms ease-out,
+    display 200ms allow-discrete;
 }
-.palette::backdrop {
-  background: rgba(0, 0, 0, 0.45);
+.notch-panel:not([data-open]),
+.notch-backdrop:not([data-open]) {
+  display: none;
+}
+.notch-panel[data-open] {
+  opacity: 1;
+  filter: none;
+  transform: translateX(-50%);
+  transition-duration: 320ms, 420ms, 460ms, 0s;
+  transition-timing-function: ease-out, var(--ease), var(--ease);
+}
+@starting-style {
+  .notch-panel[data-open] {
+    opacity: 0;
+    filter: blur(10px);
+    transform: translateX(-50%) translateY(14px) scale(0.95);
+  }
+}
+/* Right after opening, the rows rise in one after another (not again while typing) */
+@keyframes notch-row-in {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(8px);
+  }
+}
+.notch-panel[data-entering] li {
+  animation: notch-row-in 420ms var(--ease) calc(60ms + var(--i, 0) * 22ms) backwards;
+}
+.notch-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 51;
+  background: rgb(0 0 0 / 0.2);
   backdrop-filter: blur(3px);
+  opacity: 0;
+  transition:
+    opacity 220ms ease-out,
+    display 220ms allow-discrete;
+}
+.notch-backdrop[data-open] {
+  opacity: 1;
+  transition-duration: 360ms, 0s;
+}
+@starting-style {
+  .notch-backdrop[data-open] {
+    opacity: 0;
+  }
+}
+/* Fingers get a taller tab, and no "/" key hint */
+@media (pointer: coarse) {
+  .notch {
+    height: 48px;
+  }
+  .notch-row .kbd {
+    display: none;
+  }
+  .notch-panel {
+    bottom: 60px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .notch,
+  .notch-row,
+  .notch-field,
+  .notch-panel,
+  .notch-backdrop {
+    transition: none !important;
+  }
+  .notch-panel[data-entering] li {
+    animation: none;
+  }
 }
 .kbd {
   display: inline-grid;
@@ -280,7 +612,7 @@ body {
 .toast {
   position: fixed;
   left: 50%;
-  bottom: 24px;
+  bottom: 64px; /* above the search tab */
   z-index: 60;
   padding: 8px 14px;
   border: 1px solid var(--border-strong);
@@ -329,8 +661,9 @@ body {
 .secret-toast {
   position: fixed;
   left: 50%;
-  bottom: 24px;
+  bottom: 64px; /* above the search tab */
   z-index: 60;
+  width: max-content; /* centred with left:50%, it would otherwise shrink to half the screen on phones */
   max-width: calc(100vw - 32px);
   transform: translateX(-50%);
   padding: 10px 16px;
@@ -377,5 +710,13 @@ body {
   }
   .postmortem {
     top: 108px;
+  }
+}
+
+/* Reduced motion: the toasts fade in place instead of sliding (after their own rules so this wins) */
+@media (prefers-reduced-motion: reduce) {
+  .secret-toast,
+  .postmortem {
+    animation-name: fade-in;
   }
 }

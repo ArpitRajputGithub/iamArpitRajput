@@ -11,7 +11,7 @@ const apply = (dark) => {
 
 // Switches light/dark. The new theme spreads out as a circle from (x, y) using the View Transitions API;
 // browsers without it, and visitors who ask for reduced motion, get an instant switch.
-// Also used by the command palette.
+// Also used by the site search.
 export async function toggleTheme(x = innerWidth / 2, y = innerHeight / 2) {
     const dark = document.documentElement.dataset.theme !== 'dark';
     if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -34,12 +34,14 @@ export default function ThemeToggle() {
                 const { left, top, width, height } = e.currentTarget.getBoundingClientRect();
                 toggleTheme(left + width / 2, top + height / 2);
             }}
-            aria-label="Toggle dark mode"
             className="grid size-9 place-items-center rounded-full border border-line text-fg transition duration-150 ease-smooth hover:rotate-12 hover:border-line-strong"
         >
             {/* Icons switch with CSS, so the right one shows on first paint (no flash) */}
             <MoonIcon size={16} className="dark:hidden" />
             <SunIcon size={16} className="hidden dark:block" />
+            {/* The name says where the button takes you, and switches with the theme like the icons */}
+            <span className="sr-only dark:hidden">Switch to dark theme</span>
+            <span className="hidden dark:inline dark:sr-only">Switch to light theme</span>
         </button>
     );
 }

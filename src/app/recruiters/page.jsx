@@ -1,7 +1,7 @@
-import { email } from '@/lib/site';
+import { email, experiences, monthsIn, socials } from '@/lib/site';
 import Reveal from '@/components/Reveal';
 import { ButtonLink, Card, PageHeader, Tag } from '@/components/ui';
-import { DownloadIcon, MailIcon } from '@/components/icons';
+import { DownloadIcon, MailIcon, socialIcons } from '@/components/icons';
 
 export const metadata = {
     title: 'For Recruiters',
@@ -14,21 +14,45 @@ const skills = [
     'AWS', 'Docker', 'Kubernetes', 'GitHub Actions', 'Better Auth'
 ];
 
-const highlights = [
-    { label: 'Experience', value: '2+ Years' },
-    { label: 'Work Preference', value: 'Remote / Hybrid' },
-    { label: 'Availability', value: 'Not looking, happy to chat' },
-    { label: 'Location', value: 'India' },
-];
-
 export default function RecruitersPage() {
+    // Whole years since the first job started, worked out on each render (pages re-render daily) so it stays true.
+    // monthsIn counts both end months, so one is taken off to get the time elapsed.
+    const elapsed = monthsIn(experiences.at(-1).duration.replace(/ - .*/, ' - Present')) - 1;
+    const highlights = [
+        { label: 'Experience', value: `${Math.floor(elapsed / 12)}+ years` },
+        { label: 'Work Preference', value: 'Remote / Hybrid' },
+        { label: 'Availability', value: 'Not looking, happy to chat' },
+        { label: 'Location', value: 'India' },
+    ];
+
     return (
         <div className="pb-20">
-            <PageHeader href="/recruiters" title="For Recruiters" />
+            <PageHeader
+                href="/recruiters"
+                title="For Recruiters"
+                intro="Software Engineer at Vaatun, building Vantage, an AI-native operating system for insurance brokers, with TypeScript, React, Express and PostgreSQL."
+            />
+
+            {/* What a recruiter opens first, before scrolling */}
+            <Reveal onLoad index={3} className="-mt-4 mb-10 flex flex-wrap gap-3">
+                <ButtonLink href="/downloads/resume.pdf" download>
+                    <DownloadIcon size={16} /> Download Resume
+                </ButtonLink>
+                {socials
+                    .filter((s) => s.icon !== 'x')
+                    .map(({ label, href, icon }) => {
+                        const Icon = socialIcons[icon];
+                        return (
+                            <ButtonLink key={href} href={href} variant="secondary">
+                                <Icon size={16} /> {label}
+                            </ButtonLink>
+                        );
+                    })}
+            </Reveal>
 
             <div className="grid grid-cols-2 gap-3">
                 {highlights.map((item, index) => (
-                    <Reveal key={item.label} index={index}>
+                    <Reveal key={item.label} index={index + 4} onLoad>
                         <Card className="h-full">
                             <p className="font-mono text-xs uppercase tracking-[0.08em] text-muted">{item.label}</p>
                             <p className="mt-2 text-lg leading-snug font-bold">{item.value}</p>
@@ -54,9 +78,6 @@ export default function RecruitersPage() {
                 <div className="mt-6 flex flex-wrap gap-3">
                     <ButtonLink href={`mailto:${email}`}>
                         <MailIcon size={16} /> Send Email
-                    </ButtonLink>
-                    <ButtonLink href="/downloads/resume.pdf" variant="secondary" download>
-                        <DownloadIcon size={16} /> Download Resume
                     </ButtonLink>
                 </div>
             </Reveal>

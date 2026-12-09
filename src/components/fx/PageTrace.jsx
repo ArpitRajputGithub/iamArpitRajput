@@ -27,8 +27,11 @@ export default function PageTrace() {
                 [nav.domInteractive, Math.max(nav.domInteractive, hydrateEnd)],
             ];
             const total = Math.max(...ends.map(([, end]) => end), 1);
+            const path = new URL(nav.name).pathname;
             setTrace({
-                path: new URL(nav.name).pathname,
+                path,
+                // Reached by an in-site link, the only full page load this visit had was a different page
+                earlier: path !== location.pathname,
                 status: nav.responseStatus || 200,
                 total,
                 spans: ends.map(([start, end], i) => ({ name: NAMES[i], start, end })),
@@ -63,10 +66,12 @@ export default function PageTrace() {
                     return (
                         <li key={name} className="grid grid-cols-[7.5rem_1fr_4rem] items-center gap-3 sm:grid-cols-[8.5rem_1fr_4.5rem]">
                             <span className="truncate text-muted">{name}</span>
-                            <span className="relative h-2 rounded-sm bg-line/60">
+                            <span className="relative h-3">
+                                {/* The empty track is faint dots; the bar is denser dots, more for longer steps */}
+                                <span aria-hidden="true" className="dither-25 absolute inset-0 bg-line-strong" />
                                 {span && (
                                     <motion.span
-                                        className={`absolute inset-y-0 origin-left rounded-sm ${name === 'react.hydrate' ? 'bg-fg' : 'bg-signal'}`}
+                                        className={`absolute inset-y-0 origin-left ${name === 'react.hydrate' ? 'bg-ink-deep' : 'bg-signal'} ${width >= 30 ? 'dither-75' : 'dither-50'}`}
                                         style={{ left: `${left}%`, width: `${width}%` }}
                                         initial={{ scaleX: 0 }}
                                         animate={{ scaleX: 1 }}
@@ -81,7 +86,9 @@ export default function PageTrace() {
             </ol>
 
             <figcaption className="border-t border-dashed border-line px-4 py-2.5 text-[11px] text-muted">
-                This page, as your browser just loaded it. Measured on your device, sent nowhere.
+                {trace?.earlier
+                    ? 'The first page of this visit, as your browser loaded it. Measured on your device, sent nowhere.'
+                    : 'This page, as your browser just loaded it. Measured on your device, sent nowhere.'}
             </figcaption>
         </figure>
     );

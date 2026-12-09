@@ -1,7 +1,8 @@
+import Link from 'next/link';
 import { email, socials } from '@/lib/site';
 import Reveal from '../Reveal';
 import { ButtonLink } from '../ui';
-import ScanPhoto from '../fx/ScanPhoto';
+import DitherPhoto from '../fx/DitherPhoto';
 import CatchMe from '../fx/CatchMe';
 import PageTrace from '../fx/PageTrace';
 import Scramble from '../fx/Scramble';
@@ -15,7 +16,7 @@ export default function Hero() {
         <section id="home" className="pt-14 pb-16 sm:pt-20 sm:pb-20">
             <Reveal onLoad className="flex items-center gap-5">
                 <CatchMe>
-                    <ScanPhoto src="/me.jpg" alt="Arpit Rajput" size={84} />
+                    <DitherPhoto src="/me-252.jpg" alt="Arpit Rajput" size={84} />
                 </CatchMe>
                 <div className="font-mono text-xs">
                     <p className="text-fg">
@@ -67,6 +68,12 @@ export default function Hero() {
                         </a>
                     </li>
                 </ul>
+                <Link
+                    href="/recruiters"
+                    className="text-sm text-muted underline decoration-line-strong underline-offset-4 transition-colors duration-150 hover:text-fg hover:decoration-signal"
+                >
+                    For recruiters →
+                </Link>
             </Reveal>
 
             <Reveal onLoad index={4} className="mt-12">

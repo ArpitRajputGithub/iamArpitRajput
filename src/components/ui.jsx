@@ -2,6 +2,7 @@
 import { ViewTransition } from 'react';
 import Link from 'next/link';
 import Reveal from './Reveal';
+import Rule from './Rule';
 import Scramble from './fx/Scramble';
 import SpanHeader from './SpanHeader';
 import { ArrowRightIcon, ArrowUpRightIcon, DownloadIcon } from './icons';
@@ -25,10 +26,11 @@ export function Eyebrow({ children, className = '' }) {
     );
 }
 
-// A home-page section: dashed divider (from the original site), a trace-span header, then a big title.
+// A home-page section: a frame line, a trace-span header, then a big title.
 export function Section({ id, index, name, meta, title, children }) {
     return (
-        <section id={id} className="border-t border-dashed border-line-strong py-16 sm:py-20">
+        <section id={id} className="relative py-16 sm:py-20">
+            <Rule />
             <SpanHeader index={index} name={name ?? id} meta={meta} />
             <Reveal>
                 <h2 className="mt-6 mb-8 text-4xl font-extrabold tracking-tight sm:text-5xl">{title}</h2>
@@ -61,11 +63,12 @@ export function PageHeader({ href, title, intro }) {
     );
 }
 
-// Pill with a status dot; the dot and border light up amber on hover
+// Pill with a status dot. Inside a linked card (`group`) the pills light up in the signal colour with the card's hover;
+// on their own they stay still, so they never look clickable when they aren't.
 export function Tag({ children }) {
     return (
-        <span className="group/tag inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-2.5 py-0.5 font-mono text-xs text-muted transition-colors duration-150 hover:border-signal/50 hover:bg-signal/10 hover:text-fg">
-            <span className="size-1.5 rounded-full bg-line-strong transition-colors duration-150 group-hover/tag:bg-signal" />
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-2.5 py-0.5 font-mono text-xs text-muted transition-colors duration-150 group-hover:border-signal/50 group-hover:text-fg">
+            <span className="size-1.5 rounded-full bg-line-strong transition-colors duration-150 group-hover:bg-signal" />
             {children}
         </span>
     );
@@ -89,18 +92,17 @@ export function ButtonLink({ href, variant = 'primary', className = '', children
     );
 }
 
-// A bordered surface. With `href` the whole card is a link with a cursor spotlight and a lift on hover.
-export function Card({ href, className = '', children }) {
+// A bordered surface. With `href` the whole card is a link (named by `label`) with a cursor spotlight and a lift
+// on hover. The link is an invisible layer over the card, so the card can still hold its own small links:
+// give those `relative z-10` to lift them above it.
+export function Card({ href, label, className = '', children }) {
     const base = `relative block rounded-xl border border-line bg-card p-5 sm:p-6 ${className}`;
     if (!href) return <div className={base}>{children}</div>;
     return (
-        <SmartLink
-            href={href}
-            data-spotlight
-            className={`spotlight group ${base} transition duration-150 ease-smooth hover:-translate-y-1 hover:border-line-strong`}
-        >
+        <div data-spotlight className={`spotlight group ${base} transition duration-150 ease-smooth hover:-translate-y-1 hover:border-line-strong`}>
+            <SmartLink href={href} aria-label={label} className="absolute inset-0 rounded-[inherit]" />
             {children}
-        </SmartLink>
+        </div>
     );
 }
 
@@ -125,7 +127,8 @@ export function ListRow({ href, title, meta, download, children }) {
                 {children && <p className="mt-1 text-muted">{children}</p>}
             </div>
             <div className="flex shrink-0 items-center gap-3 pt-1">
-                {meta && <span className="hidden font-mono text-xs text-muted sm:inline">{meta}</span>}
+                {/* File types stay visible on phones; page badges only repeat the title, so they hide there */}
+                {meta && <span className={`font-mono text-xs text-muted ${download ? '' : 'hidden sm:inline'}`}>{meta}</span>}
                 <Icon
                     size={16}
                     className="text-muted transition duration-150 ease-smooth group-hover:translate-x-1 group-hover:text-fg"
