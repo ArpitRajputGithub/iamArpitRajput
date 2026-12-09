@@ -1,4 +1,4 @@
-import { email, socials } from '@/lib/site';
+import { email, experiences, monthsIn, socials } from '@/lib/site';
 import Reveal from '@/components/Reveal';
 import { ButtonLink, Card, PageHeader, Tag } from '@/components/ui';
 import { DownloadIcon, MailIcon, socialIcons } from '@/components/icons';
@@ -14,20 +14,23 @@ const skills = [
     'AWS', 'Docker', 'Kubernetes', 'GitHub Actions', 'Better Auth'
 ];
 
-const highlights = [
-    { label: 'Experience', value: '2+ Years' },
-    { label: 'Work Preference', value: 'Remote / Hybrid' },
-    { label: 'Availability', value: 'Not looking, happy to chat' },
-    { label: 'Location', value: 'India' },
-];
-
 export default function RecruitersPage() {
+    // Whole years since the first job started, worked out on each render (pages re-render daily) so it stays true.
+    // monthsIn counts both end months, so one is taken off to get the time elapsed.
+    const elapsed = monthsIn(experiences.at(-1).duration.replace(/ - .*/, ' - Present')) - 1;
+    const highlights = [
+        { label: 'Experience', value: `${Math.floor(elapsed / 12)}+ years` },
+        { label: 'Work Preference', value: 'Remote / Hybrid' },
+        { label: 'Availability', value: 'Not looking, happy to chat' },
+        { label: 'Location', value: 'India' },
+    ];
+
     return (
         <div className="pb-20">
             <PageHeader
                 href="/recruiters"
                 title="For Recruiters"
-                intro="Software Engineer at Vaatun, building backends with NestJS, FastAPI, PostgreSQL and Kubernetes."
+                intro="Software Engineer at Vaatun, building Vantage, an AI-native operating system for insurance brokers, with TypeScript, React, Express and PostgreSQL."
             />
 
             {/* What a recruiter opens first, before scrolling */}

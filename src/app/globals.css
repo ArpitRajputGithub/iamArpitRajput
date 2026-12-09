@@ -210,6 +210,12 @@ dd {
   }
 }
 
+/* The footer's Explore links repeat a page's own Explore section (components/sections/ExploreMore.jsx,
+   on the home page), so where that section is shown they're left out */
+main:has(#explore) ~ footer .footer-explore {
+  display: none;
+}
+
 /* ---------- Effects ---------- */
 
 /* Community photo marquee */

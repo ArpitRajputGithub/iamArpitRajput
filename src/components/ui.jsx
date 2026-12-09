@@ -92,18 +92,17 @@ export function ButtonLink({ href, variant = 'primary', className = '', children
     );
 }
 
-// A bordered surface. With `href` the whole card is a link with a cursor spotlight and a lift on hover.
-export function Card({ href, className = '', children }) {
+// A bordered surface. With `href` the whole card is a link (named by `label`) with a cursor spotlight and a lift
+// on hover. The link is an invisible layer over the card, so the card can still hold its own small links:
+// give those `relative z-10` to lift them above it.
+export function Card({ href, label, className = '', children }) {
     const base = `relative block rounded-xl border border-line bg-card p-5 sm:p-6 ${className}`;
     if (!href) return <div className={base}>{children}</div>;
     return (
-        <SmartLink
-            href={href}
-            data-spotlight
-            className={`spotlight group ${base} transition duration-150 ease-smooth hover:-translate-y-1 hover:border-line-strong`}
-        >
+        <div data-spotlight className={`spotlight group ${base} transition duration-150 ease-smooth hover:-translate-y-1 hover:border-line-strong`}>
+            <SmartLink href={href} aria-label={label} className="absolute inset-0 rounded-[inherit]" />
             {children}
-        </SmartLink>
+        </div>
     );
 }
 

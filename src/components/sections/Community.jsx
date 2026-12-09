@@ -2,6 +2,20 @@ import Reveal from '../Reveal';
 import { ButtonLink, Section } from '../ui';
 import { WhatsAppIcon } from '../icons';
 
+// Leadership outside work
+const milestones = [
+    {
+        date: '2025',
+        title: 'Best Coordinator Award',
+        description: 'Awarded by Guru Gobind Singh Indraprastha University for leadership and event organisation.',
+    },
+    {
+        date: '2024 – 2025',
+        title: 'Mentored junior developers',
+        description: 'Mentored 100+ junior developers in university coding classes and helped lead a 50+ member hackathon development team.',
+    },
+];
+
 const photos = ['/codegeeks/1.jpg', '/codegeeks/2-fixed.jpg', '/codegeeks/3.jpg', '/codegeeks/4.jpg'];
 
 // ponytail: each row is the photo list rotated by one, not Math.random(). A random order differs between
@@ -21,9 +35,21 @@ export default function Community() {
                 </ButtonLink>
             </Reveal>
 
+            <Reveal as="ul" index={1} className="mt-8 border-t border-line">
+                {milestones.map((m) => (
+                    <li key={m.title} className="grid gap-1 border-b border-line py-4 sm:grid-cols-[7rem_1fr] sm:gap-4">
+                        <span className="pt-0.5 font-mono text-xs text-muted">{m.date}</span>
+                        <div>
+                            <p className="font-bold">{m.title}</p>
+                            <p className="mt-1 text-muted">{m.description}</p>
+                        </div>
+                    </li>
+                ))}
+            </Reveal>
+
             {/* Decorative tilted photo marquee. Pauses on hover; stops for visitors who prefer reduced motion. */}
             <Reveal
-                index={1}
+                index={2}
                 aria-hidden="true"
                 className="marquee -mx-6 mt-8 overflow-hidden py-12 [mask-image:linear-gradient(90deg,transparent,#000_12%,#000_88%,transparent)] [perspective:1500px]"
             >

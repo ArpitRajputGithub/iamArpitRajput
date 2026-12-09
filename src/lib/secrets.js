@@ -13,7 +13,7 @@ export const SECRETS = [
     { id: 'sudo', label: 'sudo', hint: 'Ask the terminal nicely. Or not nicely.' },
     { id: 'oncall', label: 'On-call hero', hint: 'The status in the footer is clickable.' },
     { id: 'bookworm', label: 'Bookworm', hint: 'Pull every book off the shelf.' },
-    { id: 'explorer', label: 'Explorer', hint: 'Visit all six pages.' },
+    { id: 'explorer', label: 'Explorer', hint: 'Open every page in the Explore list.' },
 ];
 
 const FOUND_KEY = 'secrets';

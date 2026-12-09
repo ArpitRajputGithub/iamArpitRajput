@@ -10,12 +10,12 @@ import SpotlightTracker from '@/components/fx/SpotlightTracker';
 export const revalidate = 86400;
 
 export const metadata = {
-    metadataBase: new URL('https://iamarpitrajput.dev'),
+    metadataBase: new URL('https://arpitrajput.xyz'),
     title: {
         default: 'Arpit Rajput - Software Engineer @Vaatun',
         template: '%s · Arpit Rajput', // sub-pages set their own title, e.g. "For Recruiters · Arpit Rajput"
     },
-    description: 'Full stack software engineer building scalable web, fintech, healthcare, and community products with Next.js, Node.js, NestJS, FastAPI, PostgreSQL, and AWS.',
+    description: 'Software engineer at Vaatun, building AI-native software for insurance brokers. Full stack across TypeScript, React, Node.js, Python, PostgreSQL and Kubernetes.',
     keywords: ['Arpit Rajput', 'software engineer', 'full stack developer', 'Next.js', 'React', 'Node.js', 'NestJS', 'FastAPI', 'portfolio'],
     authors: [{ name: 'Arpit Rajput' }],
     icons: {
@@ -26,7 +26,6 @@ export const metadata = {
     openGraph: {
         title: 'Arpit Rajput - Software Engineer @Vaatun',
         description: 'Portfolio, projects, experience, and proof of work from Arpit Rajput.',
-        url: '/',
         siteName: 'Arpit Rajput',
         images: [
             {
@@ -41,7 +40,7 @@ export const metadata = {
     twitter: {
         card: 'summary', // the share image is square, so the small card fits it
         title: 'Arpit Rajput - Software Engineer @Vaatun',
-        description: 'Full stack software engineer building scalable products across fintech, healthcare, and communities.',
+        description: 'Full stack software engineer building products across insurance, fintech, healthcare and communities.',
         images: ['/me.jpg'],
     },
 };

@@ -6,8 +6,7 @@ import { unlock } from '@/lib/secrets';
 import Reveal from '../Reveal';
 
 // Arpit's own one-liners from the original site's "build your stack" game; the first matching rule wins.
-// Changed: the 1Fi-era "current fintech backend lane" line is neutral until the Vaatun wording is decided,
-// and the React Native + Expo rule is gone because Expo is not in the skills list (it could never show).
+// There is no React Native + Expo rule: Expo is not in the skills list, so it could never show.
 // Returns [line, specific]. Only the specific combos count for the "Stack whisperer" secret;
 // the two generic lines (any 3 or 5 packages) still answer, but don't unlock it.
 function oneLiner(stack) {
