@@ -36,9 +36,10 @@ export default function Nav() {
 
     return (
         <header className="sticky top-0 z-40 border-b border-line bg-bg/80 backdrop-blur-md">
+            {/* The column's dashed walls run on through the menu, so the frame starts at the top of the screen */}
             <nav
                 aria-label="Main"
-                className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-6 py-3"
+                className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-6 py-3 sm:border-x sm:border-dashed sm:border-line-strong"
             >
                 <Link href="/" className="text-lg font-extrabold tracking-tight">
                     Arpit Rajput

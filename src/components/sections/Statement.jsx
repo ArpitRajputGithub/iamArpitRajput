@@ -4,6 +4,7 @@ import { useMemo, useRef } from 'react';
 import { motion, useScroll, useTransform } from 'motion/react';
 import DitherField from '../fx/DitherField';
 import Ridgeline from '../fx/Ridgeline';
+import Rule from '../Rule';
 import { socials } from '@/lib/site';
 
 const text = "Software engineering is more than writing code. It's about solving problems, building systems that scale, and creating value for users.";
@@ -40,9 +41,9 @@ export default function Statement({ year }) {
     const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.85', 'end 0.7'] });
 
     return (
-        <section aria-label="Philosophy" className="relative border-t border-dashed border-line-strong py-24 sm:py-32">
-            {/* The dashed line above trails off into dots, and the section dissolves into the next one; both drift as you scroll */}
-            <DitherField dense="top" scroll className="absolute inset-x-0 top-0 h-12" />
+        <section aria-label="Philosophy" className="relative py-24 sm:py-32">
+            {/* The line above trails off into dots, and the section dissolves into the next one; both drift as you scroll */}
+            <Rule scroll />
             <DitherField dense="bottom" scroll className="absolute inset-x-0 bottom-0 h-12" />
             <p ref={ref} className="text-4xl leading-[1.08] font-extrabold tracking-tight sm:text-6xl">
                 {words.map((word, i) => (

@@ -74,15 +74,20 @@ export default function RootLayout({ children }) {
                         Skip to content
                     </a>
                     <Nav />
-                    {/* One reading column with dashed edges, carried over from the original site */}
-                    <div className="mx-auto max-w-3xl px-6 sm:border-x sm:border-dashed sm:border-line-strong">
-                        {/* Page changes cross-fade instead of blinking (View Transitions API) */}
-                        <ViewTransition>
-                            <main id="main" tabIndex={-1} className="outline-none">
-                                {children}
-                            </main>
-                        </ViewTransition>
-                        <Footer />
+                    {/* The frame lines (components/Rule.jsx) are screen-wide; clipping here, not on <body>, stops
+                        them from ever scrolling the page sideways (body's overflow passes to the viewport, which
+                        can still be scrolled by script or focus) */}
+                    <div className="overflow-x-clip">
+                        {/* One reading column with dashed edges, carried over from the original site */}
+                        <div className="mx-auto max-w-3xl px-6 sm:border-x sm:border-dashed sm:border-line-strong">
+                            {/* Page changes cross-fade instead of blinking (View Transitions API) */}
+                            <ViewTransition>
+                                <main id="main" tabIndex={-1} className="outline-none">
+                                    {children}
+                                </main>
+                            </ViewTransition>
+                            <Footer />
+                        </div>
                     </div>
                     <CommandPalette />
                     <SpotlightTracker />

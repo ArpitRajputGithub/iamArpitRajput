@@ -3,6 +3,7 @@ import { email, pages, socials } from '@/lib/site';
 import Reveal from './Reveal';
 import OnCall from './OnCall';
 import DitherField from './fx/DitherField';
+import Rule from './Rule';
 import { Eyebrow } from './ui';
 import { MailIcon, socialIcons } from './icons';
 
@@ -11,8 +12,8 @@ const linkLook = 'inline-flex min-w-0 items-center gap-2 text-muted transition-c
 
 export default function Footer() {
     return (
-        <footer className="relative border-t border-dashed border-line-strong text-sm">
-            <DitherField dense="top" scroll className="absolute inset-x-0 top-0 h-10" />
+        <footer className="relative text-sm">
+            <Rule scroll />
             <div className="grid gap-10 py-14 sm:grid-cols-2">
                 <div>
                     <Eyebrow>Explore</Eyebrow>
@@ -49,17 +50,21 @@ export default function Footer() {
             </div>
 
             {/* The favourite quote, written as a doc comment */}
-            <Reveal as="figure" className="border-t border-dashed border-line-strong py-12 font-mono text-sm leading-relaxed">
-                <blockquote className="whitespace-pre-wrap text-muted">
-                    <span className="block text-signal">/**</span>
-                    <span className="block"> * “We’re here to put a dent in the universe.</span>
-                    <span className="block"> *  Otherwise, why else even be here?”</span>
-                    <span className="block">
-                        {' '}* <span className="text-fg">@author</span> Steve Jobs
-                    </span>
-                    <span className="block text-signal"> */</span>
-                </blockquote>
-            </Reveal>
+            <div className="relative">
+                {/* Bare: the footer's own bands of dots sit just above and below */}
+                <Rule dots={false} />
+                <Reveal as="figure" className="py-12 font-mono text-sm leading-relaxed">
+                    <blockquote className="whitespace-pre-wrap text-muted">
+                        <span className="block text-signal">/**</span>
+                        <span className="block"> * “We’re here to put a dent in the universe.</span>
+                        <span className="block"> *  Otherwise, why else even be here?”</span>
+                        <span className="block">
+                            {' '}* <span className="text-fg">@author</span> Steve Jobs
+                        </span>
+                        <span className="block text-signal"> */</span>
+                    </blockquote>
+                </Reveal>
+            </div>
 
             {/* The noise floor: a band of drifting dots that the status bar sits on */}
             <div className="-mx-6">

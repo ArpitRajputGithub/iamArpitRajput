@@ -2,6 +2,7 @@
 import { ViewTransition } from 'react';
 import Link from 'next/link';
 import Reveal from './Reveal';
+import Rule from './Rule';
 import Scramble from './fx/Scramble';
 import SpanHeader from './SpanHeader';
 import { ArrowRightIcon, ArrowUpRightIcon, DownloadIcon } from './icons';
@@ -25,10 +26,11 @@ export function Eyebrow({ children, className = '' }) {
     );
 }
 
-// A home-page section: dashed divider (from the original site), a trace-span header, then a big title.
+// A home-page section: a frame line, a trace-span header, then a big title.
 export function Section({ id, index, name, meta, title, children }) {
     return (
-        <section id={id} className="border-t border-dashed border-line-strong py-16 sm:py-20">
+        <section id={id} className="relative py-16 sm:py-20">
+            <Rule />
             <SpanHeader index={index} name={name ?? id} meta={meta} />
             <Reveal>
                 <h2 className="mt-6 mb-8 text-4xl font-extrabold tracking-tight sm:text-5xl">{title}</h2>

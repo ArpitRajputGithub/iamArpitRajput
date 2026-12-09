@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { email } from '@/lib/site';
 import Reveal from '../Reveal';
+import Rule from '../Rule';
 import SpanHeader from '../SpanHeader';
 import { ButtonLink } from '../ui';
 import { DownloadIcon } from '../icons';
@@ -32,7 +33,8 @@ export default function Contact() {
             .catch(() => {});
 
     return (
-        <section id="contact" className="border-t border-dashed border-line-strong py-16 sm:py-20">
+        <section id="contact" className="relative py-16 sm:py-20">
+            <Rule />
             <SpanHeader index={7} name="contact" meta="mailto" />
             <Reveal>
                 <h2 className="mt-6 text-4xl font-extrabold tracking-tight sm:text-5xl">Get in Touch</h2>

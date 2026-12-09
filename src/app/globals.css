@@ -119,7 +119,6 @@ html {
 }
 
 body {
-  overflow-x: clip; /* full-bleed blueprint lines are 100vw wide; never let them cause sideways scrolling */
   font-family: var(--font-sans);
   background: var(--background);
   color: var(--foreground);
@@ -181,6 +180,33 @@ dd {
     outline: 2px solid var(--foreground);
     outline-offset: 3px;
     border-radius: 4px;
+  }
+}
+
+/* ---------- Frame (components/Rule.jsx) ----------
+   A dashed line along the top of its section. From 50rem up, where there is room beside the 48rem column,
+   it spans the whole screen: solid between the walls, then fading out over up to 12rem past each one, and
+   always gone 1rem before the screen edge (room for a scrollbar), so it never stops hard at the edge.
+   The layout's overflow-x-clip wrapper keeps the extra width from ever scrolling sideways. */
+.rule {
+  position: absolute;
+  inset: 0 0 auto;
+  border-top: 1px dashed var(--border-strong);
+  pointer-events: none;
+}
+@media (min-width: 50rem) {
+  .rule {
+    right: auto;
+    left: 50%;
+    width: 100vw;
+    translate: -50%;
+    mask-image: linear-gradient(
+      90deg,
+      transparent max(1rem, calc(50% - 36rem)),
+      #000 calc(50% - 24rem),
+      #000 calc(50% + 24rem),
+      transparent min(calc(100% - 1rem), calc(50% + 36rem))
+    );
   }
 }
 
