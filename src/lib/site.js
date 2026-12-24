@@ -48,6 +48,7 @@ export const experiences = [
         location: 'Gurugram, India',
         duration: 'Sep 2026 - Present',
         description: "Building Vantage, Vaatun's AI-native operating system for insurance brokers (TypeScript, React, Express, Prisma, PostgreSQL).",
+        mark: 'AI-native operating system for insurance brokers', // the phrase in the description that gets the highlighter
         // Only work merged to Vantage's main branch; no client or internal tool names (the site is public)
         highlights: [
             "Built the platform that onboards new broker businesses: an application and review flow, automated provisioning of each tenant's database, Redis and domain, and sign-in with one Vaatun account across the apps",

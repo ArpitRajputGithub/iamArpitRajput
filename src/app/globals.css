@@ -630,6 +630,41 @@ main:has(#explore) ~ footer .footer-explore {
   transform: translate(-50%, 0);
 }
 
+/* ---------- Numbers and key phrases ---------- */
+/* While a number counts up (components/fx/Count.jsx), its real text turns see-through and the running count is painted
+   on top, ending where the real one does. The real text shows throughout in print, with reduced motion, in high-contrast
+   mode (it ignores see-through text) and in browsers that can't keep the count from screen readers (the '/' below).
+   Always its own box: painted straight onto the paragraph, the count would switch off `text-wrap: pretty` there
+   until it finished, and the last line would re-wrap. */
+.count {
+  display: inline-block;
+  position: relative;
+}
+@media screen and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  @supports (content: 'a' / 'a') {
+    .count[data-count] {
+      -webkit-text-fill-color: transparent;
+    }
+    .count[data-count]::after {
+      content: attr(data-count) / '';
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      white-space: nowrap;
+      -webkit-text-fill-color: currentColor;
+    }
+  }
+}
+/* Highlighter stroke (components/fx/Mark.jsx). With reduced motion the global rule above drops the sweep. */
+.mark {
+  color: inherit;
+  background: linear-gradient(color-mix(in srgb, var(--signal) 40%, transparent) 0 0) no-repeat 0 85% / 0% 0.4em;
+  transition: background-size 900ms var(--ease);
+}
+.mark[data-drawn] {
+  background-size: 100% 0.4em;
+}
+
 /* ---------- Page transitions (React <ViewTransition> in layout.jsx) ---------- */
 ::view-transition-old(*),
 ::view-transition-new(*) {

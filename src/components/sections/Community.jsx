@@ -1,4 +1,5 @@
 import Reveal from '../Reveal';
+import { CountIn } from '../fx/Count';
 import { ButtonLink, Section } from '../ui';
 import { WhatsAppIcon } from '../icons';
 
@@ -41,7 +42,9 @@ export default function Community() {
                         <span className="pt-0.5 font-mono text-xs text-muted">{m.date}</span>
                         <div>
                             <p className="font-bold">{m.title}</p>
-                            <p className="mt-1 text-muted">{m.description}</p>
+                            <p className="mt-1 text-muted">
+                                <CountIn>{m.description}</CountIn>
+                            </p>
                         </div>
                     </li>
                 ))}

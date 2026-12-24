@@ -1,10 +1,25 @@
 import Reveal from '../Reveal';
+import { CountIn } from '../fx/Count';
+import Mark from '../fx/Mark';
 import { Section } from '../ui';
 import { experiences, monthsIn } from '@/lib/site';
 
 function age(duration) {
     const months = monthsIn(duration);
     return months >= 12 ? `${Math.floor(months / 12)}y${months % 12 ? `${months % 12}mo` : ''}` : `${months}mo`;
+}
+
+// A role's summary, with its key phrase (`mark` in lib/site.js) under the highlighter
+function Summary({ description, mark }) {
+    const [before, ...after] = description.split(mark);
+    if (!after.length) return description; // no key phrase, or it's no longer in the text
+    return (
+        <>
+            {before}
+            <Mark>{mark}</Mark>
+            {after.join(mark)}
+        </>
+    );
 }
 
 // Experience as `kubectl get roles`: one row per job; open a row to "describe" it
@@ -57,7 +72,9 @@ export default function Experience() {
                                 {exp.description && (
                                     <>
                                         <dt className="text-muted">Summary</dt>
-                                        <dd className="font-sans text-sm">{exp.description}</dd>
+                                        <dd className="font-sans text-sm">
+                                            <Summary {...exp} />
+                                        </dd>
                                     </>
                                 )}
                                 {exp.highlights && (
@@ -66,7 +83,9 @@ export default function Experience() {
                                         <dd>
                                             <ul className="list-disc space-y-1.5 pl-4 font-sans text-sm text-muted marker:text-signal">
                                                 {exp.highlights.map((highlight) => (
-                                                    <li key={highlight}>{highlight}</li>
+                                                    <li key={highlight}>
+                                                        <CountIn>{highlight}</CountIn>
+                                                    </li>
                                                 ))}
                                             </ul>
                                         </dd>
