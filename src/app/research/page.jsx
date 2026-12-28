@@ -3,7 +3,7 @@ import { Card, PageHeader } from '@/components/ui';
 import { ArrowUpRightIcon } from '@/components/icons';
 
 export const metadata = {
-    title: 'Research Papers',
+    title: "Research I'm Exploring",
     description: 'Papers and resources that shaped my thinking as an engineer.',
 };
 
@@ -58,11 +58,11 @@ const papers = [
 export default function ResearchPage() {
     return (
         <div className="pb-20">
-            <PageHeader href="/research" title="Research Papers" intro="Papers and resources that shaped my thinking as an engineer." />
+            <PageHeader href="/research" title="Research I'm Exploring" intro="Papers and resources that shaped my thinking as an engineer." />
 
             <div className="grid gap-4">
                 {papers.map((paper, index) => (
-                    <Reveal as="article" key={paper.title} index={index}>
+                    <Reveal as="article" key={paper.title} index={index} onLoad={index < 2}>
                         <Card>
                             <p className="flex justify-between gap-4 font-mono text-xs uppercase tracking-[0.08em] text-muted">
                                 <span>{paper.category}</span>
@@ -80,7 +80,7 @@ export default function ResearchPage() {
                                 rel="noopener noreferrer"
                                 className="group mt-5 inline-flex items-center gap-1 text-sm font-medium"
                             >
-                                Read Paper
+                                Open
                                 <ArrowUpRightIcon
                                     size={14}
                                     className="transition-transform duration-150 ease-smooth group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
