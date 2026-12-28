@@ -1,14 +1,16 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
 import { books } from '@/lib/site';
 import { unlock } from '@/lib/secrets';
+import { readJSON, writeJSON } from '@/lib/storage';
 import { Eyebrow } from '../ui';
 
 const spring = { type: 'spring', stiffness: 260, damping: 30 };
 const heights = [176, 166, 184, 170]; // uneven spines look like a real shelf
 const lastName = (author) => author.split(' ').at(-1);
+const SHELF_KEY = 'shelf'; // which books this visitor has pulled out, for the Bookworm secret
 
 // A spine on the shelf. Shares its layoutId with the 3D book, so Motion morphs one into the other.
 function Spine({ book, index, onPick }) {
@@ -20,9 +22,12 @@ function Spine({ book, index, onPick }) {
             onClick={onPick}
             aria-label={`Pull out ${book.title} by ${book.author}`}
             style={{ background: book.color, height: heights[index % heights.length] }}
-            className="flex w-10 flex-col items-center justify-between rounded-[3px] py-2 text-[#f6f1e7] shadow-[inset_-3px_0_5px_rgba(0,0,0,0.25),inset_2px_0_2px_rgba(255,255,255,0.08)]"
+            className="relative isolate flex w-10 flex-col items-center justify-between overflow-hidden rounded-[3px] py-2 text-[#f6f1e7]"
         >
-            <span className="w-full border-b border-white/25 pb-1.5 text-center font-mono text-[8px] tracking-[0.08em] uppercase">
+            {/* A round spine in printed dots: light down the left edge, shadow down the right */}
+            <span aria-hidden="true" className="dither-25 absolute inset-y-0 left-0 -z-10 w-2 bg-white/30" />
+            <span aria-hidden="true" className="dither-50 absolute inset-y-0 right-0 -z-10 w-2.5 bg-black/45" />
+            <span className="w-full border-b border-white/25 pb-1.5 text-center font-mono text-[10px] uppercase">
                 {lastName(book.author).slice(0, 6)}
             </span>
             <span className="flex-1 truncate py-2 font-sans text-xs font-bold [writing-mode:vertical-rl]">{book.spine ?? book.title}</span>
@@ -44,7 +49,7 @@ function Book({ book }) {
             >
                 <div className="book3d-front flex flex-col justify-between p-4 text-[#f6f1e7]">
                     <span className="text-[17px] leading-[1.1] font-extrabold">{book.title}</span>
-                    <span className="border-t border-white/30 pt-2 font-mono text-[9px] tracking-[0.08em] uppercase">{book.author}</span>
+                    <span className="border-t border-white/30 pt-2 font-mono text-[11px] tracking-[0.08em] uppercase">{book.author}</span>
                 </div>
                 <div className="book3d-spine" />
                 <div className="book3d-pages" />
@@ -57,13 +62,19 @@ function Book({ book }) {
 export default function Reading() {
     const [current, setCurrent] = useState(Math.max(0, books.findIndex((b) => b.current)));
     const [seen, setSeen] = useState(() => [current]);
+    const infoRef = useRef(null);
+
+    // Books pulled on earlier visits count too
+    useEffect(() => setSeen((now) => [...new Set([...readJSON(SHELF_KEY, []), ...now])]), []);
 
     // Bookworm secret: every book has been pulled off the shelf at least once
     const pick = (i) => {
         const nextSeen = seen.includes(i) ? seen : [...seen, i];
         setCurrent(i);
         setSeen(nextSeen);
+        writeJSON(SHELF_KEY, nextSeen);
         if (nextSeen.length === books.length) unlock('bookworm');
+        infoRef.current?.focus({ preventScroll: true }); // the pressed spine turns into the book and leaves the page; keep keyboard focus nearby
     };
     const book = books[current];
 
@@ -79,8 +90,8 @@ export default function Reading() {
                 </ul>
             </LayoutGroup>
 
-            <div aria-live="polite" className="min-h-40">
-                <AnimatePresence mode="wait">
+            <div ref={infoRef} tabIndex={-1} aria-live="polite" className="min-h-40 min-w-0 [overflow-wrap:anywhere]">
+                <AnimatePresence mode="wait" initial={false}>
                     <motion.div
                         key={book.title}
                         initial={{ opacity: 0, y: 10 }}
